@@ -120,7 +120,7 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
  <p class="banner" id="banner" hidden></p>
  <section class="view" id="v-notes">
   <div class="tools">
-   <input id="q" type="search" placeholder="보틀, 증류소, 태그, 메모 검색" aria-label="검색">
+   <input id="q" type="search" placeholder="보틀, 증류소, 태그, 메모 검색 (초성 OK)" aria-label="검색">
    <select id="fRegion" aria-label="지역"></select><select id="fCask" aria-label="캐스크"></select><select id="fType" aria-label="종류"></select><select id="fRep" aria-label="재구매"></select><select id="fSort" aria-label="정렬"></select>
   </div>
   <p class="count" id="nCount"></p>
@@ -140,7 +140,7 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .head-row input{flex:1 1 240px;min-height:44px;padding:9px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--card);font-size:16px}
 </style>
  <section class="view" id="v-bottles" hidden>
-  <div class="head-row"><input id="bq" type="search" placeholder="보틀 검색" aria-label="보틀 검색"><button class="btn" id="addBottle">+ 보틀 등록</button></div>
+  <div class="head-row"><input id="bq" type="search" placeholder="보틀 검색 (초성 OK: ㄱㄹㄷㄹ)" aria-label="보틀 검색"><button class="btn" id="addBottle">+ 보틀 등록</button></div>
   <div class="bfl scroll" id="bFilter" role="tablist" aria-label="보틀 보기"></div>
   <div class="bgrid" id="bottleList"></div>
  </section>
@@ -206,12 +206,17 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .shTop b{font-size:17px}
 .shB{overflow-y:auto;padding:18px 20px 0;overscroll-behavior:contain}
 @media(max-width:600px){.ov.sheet{padding:0}.sh{max-height:100%;height:100%;border-radius:0}.shTop{padding-top:max(8px,env(safe-area-inset-top))}}
+.pv{position:fixed;inset:0;z-index:45;background:#0b0806;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom))}.pv[hidden]{display:none}
+.pv img{width:100%;height:100%;object-fit:contain;border-radius:6px;touch-action:pinch-zoom}
+.pv .btn{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)}
+#shB .ph-img{cursor:zoom-in}
 .cfo{z-index:30}.cfb{background:var(--bg);border-radius:16px;padding:22px;width:min(400px,100%)}.cfb p{margin:0 0 18px;font-size:16px}.cfb .row{justify-content:flex-end}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(86px,env(safe-area-inset-bottom));z-index:40;display:flex;gap:14px;align-items:center;background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;font-size:15px;max-width:calc(100% - 32px)}
 .toast[hidden]{display:none}.toast button{background:none;border:0;color:var(--amber);font-weight:600;min-height:36px;cursor:pointer;filter:brightness(1.4)}
 </style>
 <button class="fab" id="fab" disabled>+ 시음 기록</button>
 <div class="ov sheet" id="ov" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="shTop"><b id="shT"></b><button class="btn ghost sm" id="shX">닫기</button></div><div class="shB" id="shB"></div></div></div>
+<div class="pv" id="pv" hidden role="dialog" aria-label="사진 크게 보기"><img id="pvImg" alt=""><button type="button" class="btn sm" id="pvX">닫기</button></div>
 <div class="ov cfo" id="cf" hidden><div class="cfb" role="alertdialog"><p id="cfM"></p><div class="row"><button class="btn" id="cfN">취소</button><button class="btn pri" id="cfY">확인</button></div></div></div>
 <div class="toast" id="toast" hidden role="status"><span></span><button type="button"></button></div>
 
@@ -271,7 +276,9 @@ input[type=range]{width:100%;accent-color:var(--amber);min-height:32px}
 .scoreBox{display:flex;flex-direction:column;align-items:center;min-width:110px}
 .scoreBox input{width:96px;text-align:center;font-size:40px;font-family:"Gowun Batang",serif;color:var(--amber);border:1px solid var(--line2);border-radius:12px;background:var(--card);padding:4px 0}
 .scoreBox span{font-size:14px;color:var(--mut);margin-top:4px}
-.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.ticks{position:relative;height:34px;margin:0 9px;font-size:12px;color:var(--mut)}
+.ticks span{position:absolute;top:0;transform:translateX(-50%);text-align:center;line-height:1.25;white-space:nowrap}
+.ticks span::before{content:"";display:block;width:1px;height:5px;margin:0 auto 2px;background:var(--line2)}
 @media(max-width:600px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.scoreRow{grid-template-columns:1fr}.shB{padding:14px 16px 0}}
 </style>
 
@@ -284,6 +291,11 @@ const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const fmtD=s=>s?String(s).replace(/-/g,'.'):'';
 const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const choOf=c=>{const k=c.charCodeAt(0)-0xAC00;return k>=0&&k<11172?CHO[Math.floor(k/588)]:c};
+const isCho=c=>c>='ㄱ'&&c<='ㅎ';
+function matchQ(text,q){if(!q)return true;const t=norm(text);if(t.includes(q))return true;const Q=[...q];if(!Q.some(isCho))return false;const T=[...t];
+ outer:for(let i=0;i+Q.length<=T.length;i++){for(let j=0;j<Q.length;j++){const a=T[i+j],b=Q[j];if(isCho(b)?(choOf(a)!==b&&a!==b):a!==b)continue outer}return true}return false}
 const clone=o=>JSON.parse(JSON.stringify(o));
 const won=v=>v?Number(v).toLocaleString('ko-KR')+'원':'';
 const man=v=>{v=+v;if(!v)return'';if(v>=10000){const m=Math.round(v/1000)/10;return m.toLocaleString('ko-KR')+'만원'}return v.toLocaleString('ko-KR')+'원'};
@@ -470,12 +482,24 @@ async function init(){
 let tT;function toast(msg,act,fn){const el=$('#toast');$('span',el).textContent=msg;const b=$('button',el);b.hidden=!act;b.textContent=act||'';b.onclick=()=>{el.hidden=true;fn&&fn()};el.hidden=false;clearTimeout(tT);tT=setTimeout(()=>{el.hidden=true},act?6500:2600)}
 function ask(msg,ok='확인',danger){return new Promise(res=>{const o=$('#cf'),y=$('#cfY'),n=$('#cfN');$('#cfM').textContent=msg;y.textContent=ok;y.className='btn '+(danger?'dan':'pri');o.hidden=false;y.focus();const done=v=>{o.hidden=true;y.onclick=n.onclick=null;res(v)};y.onclick=()=>done(true);n.onclick=()=>done(false)})}
 let guard=null;
-function hideSheet(){$('#ov').hidden=true;document.body.classList.remove('lock');guard=null}
-function openSheet(title,html,g){if(NAV){if(backT){clearTimeout(backT);backT=null}else if($('#ov').hidden)history.pushState({w:'sheet'},'',location.hash)}$('#shT').textContent=title;const b=$('#shB');b.innerHTML=html;$('#ov').hidden=false;document.body.classList.add('lock');b.scrollTop=0;guard=g||null}
-async function closeSheet(force){if(!force&&guard&&guard()&&!(await ask('작성 중인 내용이 사라져요. 닫을까요?','닫기',true)))return;const was=!$('#ov').hidden;hideSheet();if(NAV&&was&&(history.state||{}).w==='sheet'&&!backT)backT=setTimeout(()=>{backT=null;history.back()},0)}
+let shStack=[],curSheet=null,skipPop=0,backN=0;
+function hideSheet(){$('#ov').hidden=true;document.body.classList.remove('lock');guard=null;shStack=[];curSheet=null}
+function openNested(fn){if($('#ov').hidden){fn();return}if(curSheet)shStack.push(curSheet);if(NAV)history.pushState({w:'sheet'},'',location.hash);fn()}
+function openSheet(title,html,g){curSheet=null;if(NAV){if(backT){clearTimeout(backT);backT=null;if(backN>1){skipPop++;history.go(-(backN-1))}backN=0}else if($('#ov').hidden)history.pushState({w:'sheet'},'',location.hash)}$('#shT').textContent=title;const b=$('#shB');b.innerHTML=html;$('#ov').hidden=false;document.body.classList.add('lock');b.scrollTop=0;guard=g||null}
+async function closeSheet(force){if(!force&&guard&&guard()&&!(await ask('작성 중인 내용이 사라져요. 닫을까요?','닫기',true)))return;const was=!$('#ov').hidden,n=1+shStack.length;hideSheet();if(NAV&&was&&(history.state||{}).w==='sheet'&&!backT){backN=n;backT=setTimeout(()=>{backT=null;backN=0;history.go(-n)},0)}}
 $('#shX').onclick=()=>closeSheet();
+function openPhoto(src){if(!okPhoto(src))return;$('#pvImg').src=src;$('#pv').hidden=false;if(NAV)history.pushState({w:'photo'},'',location.hash)}
+function hidePhoto(){$('#pv').hidden=true;$('#pvImg').removeAttribute('src')}
+function closePhoto(){if($('#pv').hidden)return;if(NAV&&(history.state||{}).w==='photo')history.back();else hidePhoto()}
+$('#pv').onclick=closePhoto;
+const TEXTY=/^(text|search|email|password|number|tel|url|date)$/;
+function isTextIn(el){return !!el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&TEXTY.test(el.type))||el.isContentEditable)}
+// 슬라이더·버튼 등을 누르면 메모 커서를 풀어 화면이 메모 위치로 튀지 않게
+document.addEventListener('pointerdown',e=>{const a=document.activeElement;if(isTextIn(a)&&!isTextIn(e.target)&&!(e.target.closest&&e.target.closest('#bf_sug')))a.blur()},true);
+// 휴대폰 키보드가 내려가면(뒤로가기 등) 커서도 함께 없앰
+if(window.visualViewport){let vh=visualViewport.height;visualViewport.addEventListener('resize',()=>{const nh=visualViewport.height;if(nh-vh>120){const a=document.activeElement;if(isTextIn(a))a.blur()}vh=nh})}
 $('#ov').addEventListener('mousedown',e=>{if(e.target.id==='ov')closeSheet()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#cf').hidden)$('#cfN').click();else if(!$('#ov').hidden)closeSheet()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#pv').hidden)closePhoto();else if(!$('#cf').hidden)$('#cfN').click();else if(!$('#ov').hidden)closeSheet()}});
 const opt=(arr,v,first)=>(first?`<option value="">${first}</option>`:'')+arr.map(a=>{const [k,l]=Array.isArray(a)?a:[a,a];return `<option value="${esc(k)}"${String(k)===String(v)?' selected':''}>${esc(l)}</option>`}).join('');
 const seg=(name,opts,val)=>`<div class="seg" role="radiogroup">${opts.map(([v,l])=>`<label><input type="radio" name="${name}" value="${v}"${v===val?' checked':''}><span>${l}</span></label>`).join('')}</div>`;
 const rv=name=>($(`input[name="${name}"]:checked`)||{}).value||'';
@@ -498,8 +522,12 @@ function goTab(v){if(!VIEWS.includes(v))v='notes';if(!NAV){location.hash=v;retur
  if(st.w==='tab')history.replaceState({w:'tab',v},'','#'+v);else history.pushState({w:'tab',v},'','#'+v);applyView(v)}
 $$('.tab').forEach(t=>t.onclick=()=>goTab(t.dataset.v));
 if(NAV){window.addEventListener('popstate',e=>{const st=e.state||{};
+  if(skipPop>0){skipPop--;return}
+  if(!$('#pv').hidden){hidePhoto();return}
   if(!$('#cf').hidden)$('#cfN').click();
-  if(!$('#ov').hidden){if(guard&&guard()){history.pushState({w:'sheet'},'',location.hash);ask('작성 중인 내용이 사라져요. 닫을까요?','닫기',true).then(ok=>{if(ok)closeSheet(true)});return}hideSheet()}
+  if(!$('#ov').hidden){const a=document.activeElement;if(isTextIn(a)&&$('#ov').contains(a)){a.blur();history.pushState({w:'sheet'},'',location.hash);return}
+   if(shStack.length&&!(guard&&guard())){const f=shStack.pop();f();return}
+   if(guard&&guard()){history.pushState({w:'sheet'},'',location.hash);ask('작성 중인 내용이 사라져요. 닫을까요?','닫기',true).then(ok=>{if(ok)closeSheet(true)});return}hideSheet()}
   applyView(st.w==='tab'?st.v:'notes');if(pendNav){const p=pendNav;pendNav=null;goTab(p)}})}
 else window.addEventListener('hashchange',setView);
 
@@ -520,7 +548,7 @@ function renderNotes(){
  sel('#fRep','재구매 전체',[['yes','재구매 O'],['maybe','고민 중'],['no','재구매 X']],'rep');sel('#fSort','',[['date','최근 마신 순'],['score','점수 높은 순'],['name','이름순']],'sort');
  const q=norm(F.q);
  let ts=Object.values(S.tastings).filter(t=>{const b=B(t.bid);if(F.region&&b.region!==F.region)return false;if(F.cask&&b.cask!==F.cask)return false;if(F.type&&b.type!==F.type)return false;if(F.rep&&t.rep!==F.rep)return false;
-  if(q){const hay=norm([b.name,b.dist,b.region,b.country,b.cask,b.type,...tagsOf(t),(t.nose||{}).text,(t.palate||{}).text,(t.finish||{}).text,t.memo,t.place,t.with,...((t.hb||{}).mix||[]),...((t.hb||{}).gar||[]),(t.hb||{}).memo].join(' '));if(!hay.includes(q))return false}return true});
+  if(q){const hay=norm([b.name,b.dist,b.region,b.country,b.cask,b.type,...tagsOf(t),(t.nose||{}).text,(t.palate||{}).text,(t.finish||{}).text,t.memo,t.place,t.with,...((t.hb||{}).mix||[]),...((t.hb||{}).gar||[]),(t.hb||{}).memo].join(' '));if(!matchQ(hay,q))return false}return true});
  ts.sort(F.sort==='score'?(a,b)=>(b.score||0)-(a.score||0)||byDate(a,b):F.sort==='name'?(a,b)=>B(a.bid).name.localeCompare(B(b.bid).name,'ko')||byDate(a,b):byDate);
  const all=Object.keys(S.tastings).length;
  $('#nCount').textContent=!ready?'':all?(ts.length===all?`전체 ${all}잔`:`${all}잔 중 ${ts.length}잔`):'';
@@ -541,7 +569,7 @@ function renderBottles(){
  $('#bFilter').innerHTML=BFS.map(([k,l])=>`<button type="button" role="tab" aria-selected="${k===BF}" class="${k===BF?'on':''}" data-bf="${k}">${l}<b>${all.filter(bfTest[k]).length}</b></button>`).join('');
  if(!ready){L.innerHTML='<p class="hint">불러오는 중…</p>';return}
  if(!all.length){L.innerHTML=`<div class="empty-box" style="grid-column:1/-1"><h3>등록된 보틀이 없어요</h3><p class="hint">시음 기록을 남기면 보틀도 함께 등록돼요. 갖고 있는 병은 "+ 보틀 등록"에서 홈바 재고를 "남아 있음"으로 등록하거나, 백업 탭의 가져오기로 한 번에 넣을 수 있어요.</p></div>`;return}
- const bs=all.filter(bfTest[BF]).filter(b=>!q||norm([b.name,b.dist,b.region,b.cask,b.type,b.shop,b.note].join(' ')).includes(q)).sort((a,b)=>(b.updated||0)-(a.updated||0)||(a.created||0)-(b.created||0));
+ const bs=all.filter(bfTest[BF]).filter(b=>!q||matchQ([b.name,b.dist,b.region,b.cask,b.type,b.shop,b.note].join(' '),q)).sort((a,b)=>(b.updated||0)-(a.updated||0)||(a.created||0)-(b.created||0));
  if(!bs.length){L.innerHTML=`<p class="hint">${q?'검색 결과가 없어요.':BF==='untasted'?'홈바 재고는 모두 시음평이 있어요.':'해당하는 보틀이 없어요.'}</p>`;return}
  L.innerHTML=bs.map(b=>{const ts=tastingsOf(b.id),avg=ts.length?ts.reduce((a,t)=>a+(+t.score||0),0)/ts.length:0,st=b.stock==='have'?'<i class="rp yes">남음</i>':b.stock==='empty'?'<i class="rp maybe">다 마심</i>':'';return `<button class="bcard" data-b="${esc(b.id)}">${thumb(b,60,ts.length?avg:null)}<div><b>${esc(b.name)}${exTag(b)}</b><span class="meta">${esc(bMeta(b))}</span>${(b.mprLo||b.mprHi||b.price||b.shop)?`<span class="meta">${esc([mRange(b)?'시중 '+mRange(b):'',b.price?'구매 '+man(b.price):'',b.shop].filter(Boolean).join(' · '))}</span>`:''}<div class="bstat">${st}${ts.length?`<span>${ts.length}잔</span><span>평균 <em>${avg.toFixed(1)}</em></span><span>최근 ${esc(fmtD(ts[0].date))}</span>`:'<span>아직 시음 기록 없음</span>'}</div></div></button>`}).join('');
 }
@@ -637,7 +665,7 @@ async function importFile(file){if(!file)return;if(!ready)return toast('아직 �
 
 /* ---------- detail sheets ---------- */
 function openTasting(id){
- const t=S.tastings[id];if(!t)return;const b=B(t.bid),hist=tastingsOf(t.bid),hasF=FL.some(([k])=>+(t.flavor||{})[k]>0);
+ const t=S.tastings[id];if(!t)return;setTimeout(()=>{curSheet=()=>openTasting(id)},0);const b=B(t.bid),hist=tastingsOf(t.bid),hasF=FL.some(([k])=>+(t.flavor||{})[k]>0);
  const stage=(k,title,extra)=>{const s=t[k]||{};if(!(s.tags||[]).length&&!s.text&&!extra)return'';return `<div class="dsec"><h3>${title}${extra?` <span class="tg">여운 ${esc(extra)}</span>`:''}</h3>${(s.tags||[]).length?`<div class="chips">${s.tags.map(x=>`<span class="tg">${esc(x)}</span>`).join('')}</div>`:''}${s.text?`<p>${esc(s.text)}</p>`:''}</div>`};
  const kv=[['날짜',fmtD(t.date)],['장소',t.place],['함께',t.with],['잔',t.glass],['마신 방법',lbl(SERV,t.serving)]].filter(x=>x[1]);
  const hb=t.serving==='highball'&&t.hb?t.hb:null,hbHas=hb&&((hb.mix||[]).length||(hb.gar||[]).length||hb.base||hb.mixMl||hb.memo);
@@ -651,7 +679,7 @@ function openTasting(id){
 }
 function histRows(hist,cur){const lo=Math.min(...hist.map(h=>+h.score||0))-5;return hist.map(h=>`<button class="hrow${h.id===cur?' cur':''}" data-t="${esc(h.id)}"><span>${esc(fmtD(h.date))}</span><span class="bt"><i style="width:${Math.max(4,((+h.score||0)-lo)/(100-lo)*100).toFixed(0)}%"></i></span><b style="text-align:right">${esc(h.score)}</b></button>`).join('')}
 function openBottle(bid){
- const b=S.bottles[bid];if(!b)return;const ts=tastingsOf(bid),avg=ts.length?ts.reduce((a,t)=>a+(+t.score||0),0)/ts.length:0;
+ const b=S.bottles[bid];if(!b)return;setTimeout(()=>{curSheet=()=>openBottle(bid)},0);const ts=tastingsOf(bid),avg=ts.length?ts.reduce((a,t)=>a+(+t.score||0),0)/ts.length:0;
  const kv=[['증류소',b.dist],['종류',b.type],['지역',b.region],['국가',b.country],['숙성',b.age?(/^\d+$/.test(b.age)?b.age+'년':b.age):''],['캐스크',b.cask],['도수',b.abv?b.abv+'%':''],['시중 가격대',mRange(b)],['실제 구매가',b.price?won(b.price)+(priceNote(b)?' ('+priceNote(b)+')':''):''],['구매처',b.shop],['특징',[b.cs?'캐스크 스트렝스':'',b.nc?'논칠필터링 · 무색소':''].filter(Boolean).join(', ')]].filter(x=>x[1]);
  openSheet('보틀',`<div class="dh">${thumb(b,96,ts.length?avg:null)}<div><h2>${esc(b.name)}${exTag(b)}</h2><span class="meta">${esc(bMeta(b))}</span></div>${ts.length?`<div class="sc"><span class="big">${avg.toFixed(1)}</span><span>평균 · ${ts.length}잔</span></div>`:''}</div>
  <div class="dsec"><dl class="kv">${kv.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')||'<p class="hint">상세 정보가 비어 있어요.</p>'}</dl></div>
@@ -722,7 +750,7 @@ function openTF(id,pre){
   <button type="button" class="lnk" data-hbload>지난 하이볼 레시피 불러오기</button></div></div></div>
  ${stage('nose','Nose','향')}${stage('palate','Palate','맛')}${stage('finish','Finish','여운')}
  <div class="fs"><h3>향미 강도<small>0 없음 ~ 5 아주 강함 · 레이더 차트와 취향 통계에 쓰여요</small></h3><div class="two"><div>${FL.map(([k,l])=>`<label class="fl"><span>${l}</span><input type="range" min="0" max="5" step="1" id="fl_${k}" value="${+fv[k]||0}"><b id="flv_${k}">${+fv[k]||0}</b></label>`).join('')}</div><div id="tf_rad"></div></div></div>
- <div class="fs"><h3>점수 · 재구매</h3><div class="scoreRow"><div class="scoreBox"><input type="number" id="tf_scoreN" min="0" max="100" inputmode="numeric" value="${sc}" aria-label="점수"><span id="sc_g">${grade(sc)}</span></div><div><input type="range" id="tf_score" min="50" max="100" step="1" value="${Math.max(50,sc)}" aria-label="점수 슬라이더"><div class="ticks"><span>50</span><span>70 무난</span><span>80 좋음</span><span>90 훌륭</span><span>100</span></div><div style="margin-top:12px">${seg('rep',[['yes','재구매 O'],['maybe','고민 중'],['no','재구매 X']],f.rep||'')}</div></div></div></div>
+ <div class="fs"><h3>점수 · 재구매</h3><div class="scoreRow"><div class="scoreBox"><input type="number" id="tf_scoreN" min="0" max="100" inputmode="numeric" value="${sc}" aria-label="점수"><span id="sc_g">${grade(sc)}</span></div><div><input type="range" id="tf_score" min="50" max="100" step="1" value="${Math.max(50,sc)}" aria-label="점수 슬라이더"><div class="ticks" aria-hidden="true">${[[50,""],[70,"무난"],[80,"좋음"],[90,"훌륭"],[100,""]].map(([v,l])=>`<span style="left:${(v-50)*2}%">${v}${l?"<br>"+l:""}</span>`).join("")}</div><div style="margin-top:12px">${seg('rep',[['yes','재구매 O'],['maybe','고민 중'],['no','재구매 X']],f.rep||'')}</div></div></div></div>
  <div class="fs" style="border:0"><h3>총평</h3><label class="f"><textarea id="tf_memo" placeholder="이 한 잔을 한마디로, 다음에 다시 산다면 이유는…" style="min-height:100px">${esc(f.memo)}</textarea></label></div>
  <div class="foot">${t?`<button type="button" class="btn ghost sp" data-act="delT" data-id="${esc(t.id)}" style="color:var(--bad)">삭제</button>`:''}<button type="button" class="btn" data-act="close">취소</button><button class="btn pri" type="submit">저장</button></div></form>`,()=>dirty);
  drawTFBottle();drawTFRadar();drawHB();
@@ -737,9 +765,9 @@ function openTF(id,pre){
   if(el.dataset.grp)tf.grp[st]=el.dataset.g;
   else if(el.dataset.ownbtn){const inp=$(`[data-own="${st}"]`);addTag(st,inp.value)}
   else{const tg=el.dataset.t,a=tf.tags[st],i=a.indexOf(tg);if(i>=0)a.splice(i,1);else a.push(tg);dirty=true}
-  $('#tg_'+st).innerHTML=tagBox(st)});
+  redrawTags(st)});
  fm.addEventListener('keydown',e=>{if(e.target.dataset&&e.target.dataset.hbin&&e.key==='Enter'){e.preventDefault();const k=e.target.dataset.hbin;hbAdd(k,e.target.value);drawHB();const n=$(`[data-hbin="${k}"]`);n&&n.focus();return}
-  if(e.target.dataset&&e.target.dataset.own&&e.key==='Enter'){e.preventDefault();const st=e.target.dataset.own;addTag(st,e.target.value);$('#tg_'+st).innerHTML=tagBox(st);$(`[data-own="${st}"]`).focus()}});
+  if(e.target.dataset&&e.target.dataset.own&&e.key==='Enter'){e.preventDefault();const st=e.target.dataset.own;addTag(st,e.target.value);redrawTags(st);$(`[data-own="${st}"]`).focus()}});
  fm.onsubmit=e=>{e.preventDefault();saveTF()};
 }
 function drawHB(){const box=(k,list,ph)=>{const sel=tf.hb[k];const all=[...list,...sel.filter(x=>!list.includes(x))];return all.map(x=>`<button type="button" class="chip${sel.includes(x)?' on':''}" data-hbk="${k}" data-t="${esc(x)}">${esc(x)}</button>`).join('')+`<span class="own"><input data-hbin="${k}" placeholder="${ph}" enterkeyhint="done" aria-label="${ph}"><button type="button" class="chip" data-hbown="${k}">추가</button></span>`};
@@ -752,6 +780,7 @@ function hbClick(el){dirty=true;if(el.dataset.hbk){const a=tf.hb[el.dataset.hbk]
  if(el.hasAttribute('data-hbload')){const all=Object.values(S.tastings).filter(x=>x.hb&&x.id!==tf.id).sort(byDate);const p=all.find(x=>x.bid===tf.bid)||all[0];if(!p)return toast('저장된 하이볼 레시피가 아직 없어요');
   tf.hb.mix=[...(p.hb.mix||[])];tf.hb.gar=[...(p.hb.gar||[])];$('#hb_base').value=p.hb.base||'';$('#hb_mixml').value=p.hb.mixMl||'';$('#hb_memo').value=p.hb.memo||'';drawHB();toast(`${fmtD(p.date)} ${B(p.bid).name} 레시피를 불러왔어요`)}}
 function addTag(st,v){v=String(v||'').trim().slice(0,20);if(v&&!tf.tags[st].includes(v)){tf.tags[st].push(v);dirty=true}}
+function redrawTags(st){const box=$('#tg_'+st);if(!box)return;const g=$('.grps',box),sl=g?g.scrollLeft:0;box.innerHTML=tagBox(st);const g2=$('.grps',box);if(g2){g2.scrollLeft=sl;const on=$('.grp.on',g2);if(on){const L=on.offsetLeft-g2.offsetLeft,R=L+on.offsetWidth;if(L<g2.scrollLeft)g2.scrollLeft=L-8;else if(R>g2.scrollLeft+g2.clientWidth)g2.scrollLeft=R-g2.clientWidth+8}}}
 function tagBox(st){const sel=tf.tags[st],g=tf.grp[st];return `<div class="selTags">${sel.length?sel.map(t=>`<button type="button" class="chip on" data-rm="${st}" data-t="${esc(t)}" aria-label="${esc(t)} 빼기">${esc(t)} ×</button>`).join(''):'<span class="hint">아래에서 느껴진 향을 눌러 고르세요</span>'}</div><div class="grps scroll">${Object.keys(TAGS).map(k=>`<button type="button" class="grp${k===g?' on':''}" data-grp="${st}" data-g="${esc(k)}">${esc(k)}</button>`).join('')}</div><div class="pal">${TAGS[g].map(t=>`<button type="button" class="chip${sel.includes(t)?' on':''}" data-add="${st}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}<span class="own"><input data-own="${st}" placeholder="직접 입력" enterkeyhint="done" aria-label="태그 직접 입력"><button type="button" class="chip" data-ownbtn="${st}">추가</button></span></div>`}
 function drawTFBottle(){
  const box=$('#tf_bottle'),b=tf.bid&&S.bottles[tf.bid];
@@ -759,7 +788,7 @@ function drawTFBottle(){
  else{if(!tf.keepPH)PH='';box.innerHTML=`<p class="hint" style="margin-bottom:10px">이름을 입력하면 등록된 보틀을 찾아 드려요. 처음 마시는 보틀이면 아래 정보를 채워 두세요.</p>${bottleFields({name:tf.newName},true)}`}
  wireBottle();
 }
-function suggest(){const q=norm($('#bf_name').value),box=$('#bf_sug');if(!box)return;const hits=q?Object.values(S.bottles).filter(b=>norm(b.name).includes(q)).slice(0,6):[];box.hidden=!hits.length;box.innerHTML=hits.map(b=>`<button type="button" data-pick="${esc(b.id)}"><b>${esc(b.name)}</b><span class="meta">${esc(bMeta(b))}</span></button>`).join('')}
+function suggest(){const q=norm($('#bf_name').value),box=$('#bf_sug');if(!box)return;const hits=q?Object.values(S.bottles).filter(b=>matchQ(b.name,q)||matchQ(b.dist,q)).slice(0,6):[];box.hidden=!hits.length;box.innerHTML=hits.map(b=>`<button type="button" data-pick="${esc(b.id)}"><b>${esc(b.name)}</b><span class="meta">${esc(bMeta(b))}</span></button>`).join('')}
 function drawTFRadar(){const v={};FL.forEach(([k])=>v[k]=+$('#fl_'+k).value);$('#tf_rad').innerHTML=FL.some(([k])=>v[k]>0)?radar([{v,stroke:'var(--amber)',fill:'var(--amber)'}]):`<p class="hint" style="text-align:center;padding:40px 0">슬라이더를 움직이면<br>향미 모양이 그려져요</p>`}
 async function saveTF(){
  const bf=readBottle();if(!bf.name){toast('보틀 이름을 입력해 주세요');$('#bf_name').focus();return}
@@ -789,12 +818,13 @@ async function addSamples(){if(!ready||Object.keys(S.tastings).length)return;con
 async function clearSamples(){if(!await ask('예시 보틀·기록·위시를 모두 지울까요?','지우기',true))return;for(const c of COLS)for(const o of Object.values(S[c]))if(o.sample)await drop(c,o.id);toast('예시 데이터를 지웠어요')}
 
 document.addEventListener('click',async e=>{
+ const im=e.target.closest('#shB img.ph-img');if(im){e.preventDefault();openPhoto(im.getAttribute('src'));return}
  const t=e.target.closest('[data-t]:not([data-add]):not([data-rm])'),b=e.target.closest('[data-b]'),a=e.target.closest('[data-act]');
  if(a){const id=a.dataset.id,act=a.dataset.act;
   if(act==='new')return openTF();if(act==='sample')return addSamples();if(act==='close')return closeSheet();
   if(act==='editT'){closeSheet(true);return openTF(id)}if(act==='delT')return delTasting(id);
   if(act==='again'){closeSheet(true);return openTF(null,{bid:id})}
-  if(act==='bottle'){if(S.bottles[id])openBottle(id);return}
+  if(act==='bottle'){if(S.bottles[id])openNested(()=>openBottle(id));return}
   if(act==='editB'){closeSheet(true);return openBottleForm(id)}if(act==='delB')return delBottle(id);
   if(act==='exjson')return offer(`whisky-notes-backup-${today()}.json`,JSON.stringify(snapshot(),null,1));
   if(act==='excsv')return offer(`whisky-notes-${today()}.csv`,toCSV());
@@ -807,7 +837,7 @@ document.addEventListener('click',async e=>{
   if(act==='aulogout')return logout();
   if(act==='exbcsv')return offer(`whisky-bottles-${today()}.csv`,toBottleCSV());
   return}
- if(t&&!e.target.closest('#tfm')){if(S.tastings[t.dataset.t]){if(!$('#ov').hidden)closeSheet(true);openTasting(t.dataset.t)}return}
+ if(t&&!e.target.closest('#tfm')){const tid=t.dataset.t;if(S.tastings[tid]){if(!$('#ov').hidden)openNested(()=>openTasting(tid));else openTasting(tid)}return}
  if(b)openBottle(b.dataset.b);
 });
 $('#addBtn').onclick=$('#fab').onclick=()=>openTF();
