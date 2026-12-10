@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="위스키 노트">
 <title>위스키 노트</title>
-<meta name="claude:search" content="개인용 위스키 시음 기록 앱. 보틀 정보를 한 번 등록하면 다음 시음 때 자동으로 불러오고, Nose·Palate·Finish 노트와 향미 태그, 100점 점수, 재구매 의향, 총평을 남긴다. 향미 레이더 차트와 지역·캐스크별 취향 통계, 홈바 재고(남음·다 마심)와 시음평 없는 재고 보기, 위시리스트, JSON·CSV 백업을 제공한다. 호박색 밴드와 글렌캐런 잔 그림으로 꾸민 테이스팅 노트북 형태.">
+<meta name="claude:search" content="개인용 위스키 시음 기록 앱. 보틀 정보를 한 번 등록하면 다음 시음 때 자동으로 불러오고, Nose·Palate·Finish 노트와 향미 태그, 100점 점수, 재구매 의향, 총평을 남긴다. 향미 레이더 차트와 지역·캐스크별 취향 통계, 홈바 재고(남음·다 마심)와 시음평 없는 재고 보기, 하이볼 레시피 기록, 위시리스트, JSON·CSV 백업과 이메일 로그인으로 PC·휴대폰 동기화를 제공한다. 호박색 밴드와 글렌캐런 잔 그림으로 꾸민 테이스팅 노트북 형태.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <style>
@@ -52,6 +52,11 @@ button{touch-action:manipulation}
 .top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;padding-block:clamp(22px,3.5vw,40px) 0}
 .top h1{margin:0;font-size:clamp(34px,5vw,48px);line-height:1.05}
 .top .sub{margin:6px 0 0;opacity:.85;font-size:15px}
+.syncst{margin:8px 0 0;font-size:13px;display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:99px;background:color-mix(in srgb,var(--bandInk) 16%,transparent)}
+.syncst::before{content:"";width:8px;height:8px;border-radius:50%;background:#7fe0b0}
+.syncst[hidden]{display:none}.syncst{cursor:pointer;border:0;color:inherit;font:inherit;font-size:13px}.syncst.st-out::before{background:#d9c2a3}
+.syncst.st-busy::before{background:#ffd27a}.syncst.st-err::before{background:#ff8f7a}.syncst.st-offline::before{background:#c9c9c9}
+.steps{margin:8px 0 0;padding-left:20px;font-size:15px}.steps li{margin:4px 0}
 .top .add{align-self:start;background:var(--bandInk);color:var(--band);border:0;font-weight:600}
 .sum{display:flex;flex-wrap:wrap;gap:8px 28px;margin:18px 0 0;padding:0;list-style:none}
 .sum li{display:flex;flex-direction:column}.sum b{font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}.sum b small{font-size:14px;font-weight:500;margin-left:2px}.sum span{font-size:13px;opacity:.8}
@@ -73,7 +78,7 @@ button{touch-action:manipulation}
 </style>
 <header class="top">
  <div class="wrap">
-  <div><h1>위스키 노트</h1><p class="sub">마신 한 잔을 잊지 않도록, 나만의 테이스팅 기록</p></div>
+  <div><h1>위스키 노트</h1><p class="sub">마신 한 잔을 잊지 않도록, 나만의 테이스팅 기록</p><button type="button" class="syncst" id="syncSt" hidden></button></div>
   <button class="btn add" id="addBtn" disabled>+ 시음 기록</button>
   <ul class="sum" id="sum"></ul>
   <div class="shelf" id="shelf" aria-label="최근 마신 잔"></div>
@@ -255,7 +260,9 @@ details.more{margin-top:10px}details.more summary{cursor:pointer;min-height:40px
 .grps{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:8px}
 .grp{flex:none;min-height:38px;padding:0 10px;border:0;background:none;color:var(--mut);cursor:pointer;font-size:14px;border-bottom:2px solid transparent}.grp.on{color:var(--ink);border-bottom-color:var(--amber);font-weight:600}
 .pal{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.own{display:inline-flex;gap:4px}.own input{width:8.5em;min-height:36px;padding:4px 10px;border:1px solid var(--line2);border-radius:99px;background:var(--card);font-size:16px}
+.own{display:inline-flex;gap:4px}
+.hb{margin-top:4px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}.hb h4{margin:0 0 10px;font-size:15px;color:var(--amber)}
+.hbr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:12px}.hbrt{display:flex;align-items:center;min-height:44px;font-size:20px;color:var(--amber);white-space:nowrap;font-variant-numeric:tabular-nums}.own input{width:8.5em;min-height:36px;padding:4px 10px;border:1px solid var(--line2);border-radius:99px;background:var(--card);font-size:16px}
 .stage{margin-top:12px}
 .fl{display:grid;grid-template-columns:6.5em minmax(0,1fr) 1.4em;gap:10px;align-items:center;font-size:14px;min-height:36px}
 input[type=range]{width:100%;accent-color:var(--amber);min-height:32px}
@@ -300,6 +307,10 @@ const DIST={};for(const k in DR){const [r,c]=k.split('|');DR[k].split(',').forEa
 const grade=s=>s>=95?'인생 위스키':s>=90?'훌륭함':s>=85?'아주 좋음':s>=80?'좋음':s>=70?'무난':'아쉬움';
 const REP={yes:'재구매 O',maybe:'고민 중',no:'재구매 X'};
 const SERV=[['neat','니트'],['water','가수'],['rocks','온더록'],['highball','하이볼'],['etc','기타']];
+const HB_MIX=['토닉워터','진저토닉','진저에일','탄산수','콜라','레몬 탄산수'],HB_GAR=['오렌지','레몬','라임','자몽','시나몬','민트','생강','체리'];
+const hbRatio=h=>h&&+h.base&&+h.mixMl?'1 : '+(+(h.mixMl/h.base).toFixed(1)):'';
+function hbText(h){if(!h)return'';return [(h.mix||[]).join('·'),hbRatio(h).replace(/ /g,'')].filter(Boolean).join(' ')}
+function servText(t){return t.serving==='highball'&&t.hb&&hbText(t.hb)?'하이볼('+hbText(t.hb)+')':lbl(SERV,t.serving)}
 const LEN=[['short','짧음'],['mid','중간'],['long','김']];
 const lbl=(arr,v)=>(arr.find(a=>a[0]===v)||[,''])[1];
 
@@ -319,24 +330,131 @@ function radar(series,size=260){
  return `<svg class="radar" viewBox="-62 -6 ${size+124} ${size+12}" role="img" aria-label="향미 레이더 차트">${g}</svg>`}
 
 /* ---------- storage ---------- */
-const S={bottles:{},tastings:{},wish:{}};const COLS=['bottles','tastings','wish'];
+const S={bottles:{},tastings:{},wish:{},del:{bottles:{},tastings:{},wish:{}}};const COLS=['bottles','tastings','wish'];
 let mode='loading',ready=false;const refs={};const LK='whisky-notes-v1';
 const IDB={p:null,open(){return this.p||(this.p=new Promise((res,rej)=>{const r=indexedDB.open('whisky-notes',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
  async get(k){const d=await this.open();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
  async set(k,v){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}};
 async function loadLocal(){let d=null;try{d=await IDB.get('state')}catch(e){console.warn(e)}
  if(!d){try{const raw=localStorage.getItem(LK);if(raw)d=JSON.parse(raw)}catch(e){}}
- if(d&&typeof d==='object')COLS.forEach(k=>S[k]=d[k]&&typeof d[k]==='object'?d[k]:{})}
+ if(d&&typeof d==='object'){COLS.forEach(k=>S[k]=d[k]&&typeof d[k]==='object'?d[k]:{});const dl=d.del||{};S.del={};COLS.forEach(k=>S.del[k]=dl[k]&&typeof dl[k]==='object'?dl[k]:{})}}
 let saving=Promise.resolve();
-function saveLocal(){const snap=clone(S);saving=saving.then(()=>IDB.set('state',snap)).catch(e=>{console.error(e);try{localStorage.setItem(LK,JSON.stringify(snap))}catch(e2){toast('저장하지 못했어요. 백업을 내보내 두세요')}})}
-async function put(col,obj){obj=clone(obj);S[col][obj.id]=obj;render();if(mode==='db'){try{await refs[col].doc(obj.id).set(obj)}catch(e){console.error(e);toast('저장하지 못했어요. 연결을 확인해 주세요')}}else saveLocal()}
-async function drop(col,id){const old=S[col][id];delete S[col][id];render();if(mode==='db'){try{await refs[col].doc(id).delete()}catch(e){console.error(e);if(old){S[col][id]=old;render()}toast('삭제하지 못했어요')}}else saveLocal()}
+function saveLocal(){if(typeof FB!=='undefined'&&FB.wiping)return;const snap=clone(S);saving=saving.then(()=>IDB.set('state',snap)).catch(e=>{console.error(e);try{localStorage.setItem(LK,JSON.stringify(snap))}catch(e2){toast('저장하지 못했어요. 백업을 내보내 두세요')}})}
+const tsOf=o=>+(o&&(o.updated||o.created))||0;
+async function put(col,obj){obj=clone(obj);const tomb=S.del[col][obj.id];if(tomb){delete S.del[col][obj.id];if(tsOf(obj)<=tomb)obj.updated=tomb+1}S[col][obj.id]=obj;render();if(mode==='db'){try{await refs[col].doc(obj.id).set(obj)}catch(e){console.error(e);toast('저장하지 못했어요. 연결을 확인해 주세요')}}else{saveLocal();syncSoon()}}
+async function drop(col,id){const old=S[col][id];delete S[col][id];if(mode!=='db')S.del[col][id]=Date.now();render();if(mode==='db'){try{await refs[col].doc(id).delete()}catch(e){console.error(e);if(old){S[col][id]=old;render()}toast('삭제하지 못했어요')}}else{saveLocal();syncSoon()}}
+/* ---- 데이터 검사·복사: 서버·파일에서 읽은 값은 모두 clean()을 거친다 ---- */
+const cStr=(v,n=2000)=>typeof v==='string'?v.slice(0,n):typeof v==='number'&&isFinite(v)?String(v):'';
+const cNum=(v,lo,hi,d=0)=>{v=+v;return isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
+const cTs=v=>cNum(v,0,4102444800000,0);
+const cStrs=(a,max=40,len=40)=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.trim()).slice(0,max).map(x=>x.slice(0,len)):[];
+const cEnum=(v,list)=>list.includes(v)?v:'';
+const cDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';
+const cId=v=>typeof v==='string'&&/^[\w-]{1,64}$/.test(v)?v:null;
+function cleanBottle(o){const id=cId(o&&o.id);if(!id)return null;const r={id,name:cStr(o.name,200)||'(이름 없음)'};
+ ['dist','type','region','country','age','abv','cask','shop'].forEach(k=>r[k]=cStr(o[k],120));['price','mprLo','mprHi'].forEach(k=>r[k]=cStr(o[k],12).replace(/[^\d]/g,''));
+ r.note=cStr(o.note,3000);r.stock=cEnum(o.stock,['have','empty']);r.cs=o.cs===true;r.nc=o.nc===true;if('photo' in o)r.photo=okPhoto(o.photo)&&o.photo.length<400000?o.photo:'';
+ r.created=cTs(o.created);r.updated=cTs(o.updated);if(o.sample===true)r.sample=true;return r}
+function cleanStage(s,fin){s=s&&typeof s==='object'?s:{};const r={tags:cStrs(s.tags),text:cStr(s.text,3000)};if(fin)r.len=cEnum(s.len,LEN.map(x=>x[0]));return r}
+function cleanTasting(o){const id=cId(o&&o.id),bid=cId(o&&o.bid);if(!id||!bid)return null;const f=o.flavor&&typeof o.flavor==='object'?o.flavor:{};
+ const r={id,bid,date:cDate(o.date)||today(),place:cStr(o.place,200),with:cStr(o.with,200),glass:cStr(o.glass,60),serving:cEnum(o.serving,SERV.map(x=>x[0])),
+  nose:cleanStage(o.nose),palate:cleanStage(o.palate),finish:cleanStage(o.finish,1),flavor:{},score:Math.round(cNum(o.score,0,100,0)),rep:cEnum(o.rep,['yes','maybe','no']),memo:cStr(o.memo,5000),created:cTs(o.created),updated:cTs(o.updated)};
+ FL.forEach(([k])=>r.flavor[k]=Math.round(cNum(f[k],0,5,0)));
+ if(o.hb&&typeof o.hb==='object')r.hb={mix:cStrs(o.hb.mix,20,20),gar:cStrs(o.hb.gar,20,20),base:cNum(o.hb.base,0,2000,0),mixMl:cNum(o.hb.mixMl,0,5000,0),memo:cStr(o.hb.memo,2000)};
+ if(o.sample===true)r.sample=true;return r}
+function cleanWish(o){const id=cId(o&&o.id);if(!id)return null;const r={id,name:cStr(o.name,200)||'(이름 없음)',memo:cStr(o.memo,1000),price:cStr(o.price,12).replace(/[^\d]/g,''),pri:Math.round(cNum(o.pri,1,3,2)),created:cTs(o.created)};
+ if(o.updated)r.updated=cTs(o.updated);if(o.sample===true)r.sample=true;return r}
+const CLEANERS={bottles:cleanBottle,tastings:cleanTasting,wish:cleanWish};
+function clean(d){const out={bottles:{},tastings:{},wish:{},del:{bottles:{},tastings:{},wish:{}}};if(!d||typeof d!=='object')return out;
+ COLS.forEach(c=>{const src=Array.isArray(d[c])?d[c]:d[c]&&typeof d[c]==='object'?Object.values(d[c]):[];src.slice(0,20000).forEach(o=>{const x=o&&typeof o==='object'?CLEANERS[c](o):null;if(x)out[c][x.id]=x});
+  const dl=d.del&&typeof d.del==='object'&&d.del[c]&&typeof d.del[c]==='object'?d.del[c]:{};Object.entries(dl).slice(0,20000).forEach(([id,t])=>{if(cId(id)&&cTs(t))out.del[c][id]=cTs(t)})});
+ return out}
+function mergeData(R){let changed=false;if(!R)return false;
+ COLS.forEach(c=>{const L=S[c],D=S.del[c];
+  Object.entries(R.del[c]).forEach(([id,t])=>{if(!D[id]||D[id]<t)D[id]=t});
+  Object.values(R[c]).forEach(o=>{const cur=L[o.id];if(!cur||tsOf(o)>tsOf(cur)){if(cur&&!('photo' in o)&&cur.photo)o.photo=cur.photo;L[o.id]=o;changed=true}});
+  Object.entries(D).forEach(([id,t])=>{if(L[id]){if(tsOf(L[id])<=t){delete L[id];changed=true}else delete D[id]}else if(Date.now()-t>180*864e5)delete D[id]})});
+ return changed}
+function sigOf(d){if(!d)return'';return COLS.map(c=>Object.values(d[c]||{}).map(o=>o.id+':'+tsOf(o)).sort().join(',')+'|'+Object.entries((d.del||{})[c]||{}).map(x=>x.join(':')).sort().join(',')).join('#')}
+
+/* ---- 계정·동기화: Firebase 이메일 로그인 + Firestore users/{uid} = {j: 전체 데이터 JSON, t: 수정 시각} ---- */
+const FBV='13.4.0',DOC_MAX=950000;
+const FB={ok:false,auth:null,db:null,user:null,unsub:null,state:'',err:'',busy:false,again:false,t:null,last:0,rsig:null,stripped:false,wiping:false};
+try{FB.last=+localStorage.getItem(LK+'-synced')||0}catch(e){}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=false;s.onload=()=>res();s.onerror=()=>{s.remove();rej(new Error('load '+src))};document.head.appendChild(s)})}
+function fbCfgOk(c){return c&&typeof c==='object'&&typeof c.apiKey==='string'&&/^[\w-]{20,}$/.test(c.apiKey)&&typeof c.projectId==='string'&&c.projectId&&typeof c.authDomain==='string'}
+async function fbBoot(){if(!STANDALONE)return;
+ try{await loadScript('firebase-config.js')}catch(e){}
+ const cfg=window.WN_FIREBASE_CONFIG;if(!fbCfgOk(cfg)){FB.state='nocfg';syncUI();return}
+ try{for(const m of ['app','auth','firestore'])await loadScript(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}-compat.js`)}catch(e){FB.state='nosdk';syncUI();return}
+ try{const app=firebase.apps&&firebase.apps.length?firebase.app():firebase.initializeApp(cfg);FB.auth=firebase.auth();FB.db=firebase.firestore();FB.ok=true}catch(e){console.warn(e);FB.state='nosdk';syncUI();return}
+ FB.state='out';syncUI();
+ FB.auth.onAuthStateChanged(u=>{if(FB.unsub){FB.unsub();FB.unsub=null}FB.user=u||null;FB.rsig=null;
+  if(u){FB.state='busy';banner('');try{localStorage.setItem(LK+'-acct','1')}catch(e){}FB.unsub=userRef().onSnapshot({includeMetadataChanges:false},onRemote,onRemoteErr)}else FB.state='out';
+  syncUI();if(view==='backup')renderBackup()})}
+const userRef=()=>FB.db.collection('users').doc(FB.user.uid);
+function readRemote(snap){if(!snap||!snap.exists)return null;const d=snap.data()||{};if(typeof d.j!=='string')return null;try{return clean(JSON.parse(d.j))}catch(e){throw new Error('서버 기록을 읽지 못했어요')}}
+function onRemote(snap){if(!FB.user||FB.wiping)return;let R;try{R=readRemote(snap)}catch(e){FB.state='err';FB.err=e.message;syncUI();return}
+ if(R&&mergeData(R)){saveLocal();render()}FB.rsig=R?sigOf(R):'';
+ if(FB.rsig!==sigOf(S))syncSoon(400);else{FB.state='ok';FB.last=Date.now();try{localStorage.setItem(LK+'-synced',String(FB.last))}catch(e){}syncUI()}}
+function onRemoteErr(e){console.warn(e);FB.state='err';FB.err=fbMsg(e);syncUI()}
+function payload(){const base={app:'whisky-notes',version:3,bottles:S.bottles,tastings:S.tastings,wish:S.wish,del:S.del};let j=JSON.stringify(base);FB.stripped=false;
+ if(new TextEncoder().encode(j).length>DOC_MAX){const nb={};Object.values(S.bottles).forEach(b=>{const x=Object.assign({},b);delete x.photo;nb[b.id]=x});j=JSON.stringify(Object.assign({},base,{bottles:nb}));FB.stripped=true;
+  if(new TextEncoder().encode(j).length>DOC_MAX)throw new Error('기록이 너무 많아 한 번에 올릴 수 있는 크기(약 1MB)를 넘었어요')}
+ return j}
+function syncSoon(ms=1500){if(!FB.user||FB.wiping)return;clearTimeout(FB.t);FB.t=setTimeout(syncNow,ms)}
+async function syncNow(){if(!FB.user||FB.wiping||!ready)return;if(FB.busy){FB.again=true;return}if(!navigator.onLine){FB.state='offline';syncUI();return}
+ FB.busy=true;FB.state='busy';FB.err='';syncUI();let changed=false;
+ try{const ref=userRef();await FB.db.runTransaction(async tx=>{const snap=await tx.get(ref);const R=readRemote(snap);if(R&&mergeData(R))changed=true;
+   const rs=R?sigOf(R):'';if(R&&rs===sigOf(S)){FB.rsig=rs;return}const j=payload();tx.set(ref,{j,t:Date.now()});FB.rsig=sigOf(S)});
+  if(changed){saveLocal();render()}FB.state='ok';FB.last=Date.now();try{localStorage.setItem(LK+'-synced',String(FB.last))}catch(e){}}
+ catch(e){console.warn(e);FB.state=navigator.onLine?'err':'offline';FB.err=fbMsg(e)}
+ FB.busy=false;syncUI();if(FB.again){FB.again=false;syncSoon(300)}}
+const pending=()=>!!FB.user&&FB.rsig!==sigOf(S);
+function fbMsg(e){const c=(e&&e.code)||'';const M={'auth/invalid-email':'이메일 형식이 올바르지 않아요','auth/user-not-found':'이메일 또는 비밀번호가 맞지 않아요','auth/wrong-password':'이메일 또는 비밀번호가 맞지 않아요','auth/invalid-credential':'이메일 또는 비밀번호가 맞지 않아요','auth/invalid-login-credentials':'이메일 또는 비밀번호가 맞지 않아요','auth/email-already-in-use':'이미 가입된 이메일이에요. 로그인해 주세요','auth/weak-password':'비밀번호는 6자 이상으로 해 주세요','auth/too-many-requests':'시도가 너무 많아요. 잠시 후 다시 해 주세요','auth/network-request-failed':'인터넷 연결을 확인해 주세요','auth/operation-not-allowed':'Firebase에서 이메일/비밀번호 로그인이 꺼져 있어요','auth/missing-password':'비밀번호를 입력해 주세요','permission-denied':'Firestore 규칙에서 막혔어요. 규칙을 확인해 주세요','unavailable':'서버에 연결할 수 없어요. 잠시 후 다시 시도해요','unauthenticated':'다시 로그인해 주세요'};
+ return M[c]||M[c.replace(/^firestore\//,'')]||(e&&e.message)||'알 수 없는 오류'}
+const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const whenStr=t=>{const d=new Date(t),ds=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());return (ds===today()?'오늘':fmtD(ds))+' '+hm(t)};
+function syncUI(){const el=$('#syncSt');if(el){const st=FB.user?FB.state:FB.state==='out'?'out':'';el.hidden=!st;el.className='syncst st-'+st;
+  el.textContent=!FB.user?'로그인하면 PC·휴대폰 동기화':FB.state==='busy'?'동기화 중…':FB.state==='err'?'동기화 안 됨 · 백업 탭 확인':FB.state==='offline'?'오프라인 · 연결되면 동기화':FB.last?'동기화됨 '+hm(FB.last):'동기화 대기'}
+ if($('#syncBox')&&view==='backup')renderSync()}
+$('#syncSt').addEventListener('click',()=>goTab('backup'));
+window.addEventListener('online',()=>syncSoon(300));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncSoon(300)});
+async function authDo(kind){if(!FB.ok)return;const em=($('#auEmail')||{}).value||'',pw=($('#auPw')||{}).value||'';const email=em.trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return toast('이메일을 확인해 주세요');
+ try{if(kind==='reset'){await FB.auth.sendPasswordResetEmail(email);return toast('비밀번호 재설정 메일을 보냈어요')}
+  if(!pw)return toast('비밀번호를 입력해 주세요');
+  if(kind==='signup'){if(pw.length<6)return toast('비밀번호는 6자 이상으로 해 주세요');await FB.auth.createUserWithEmailAndPassword(email,pw)}else await FB.auth.signInWithEmailAndPassword(email,pw);
+  toast('로그인했어요. 이 기기의 기록과 계정 기록을 합치는 중이에요')}catch(e){toast(fbMsg(e))}}
+async function wipeLocal(){FB.wiping=true;clearTimeout(FB.t);try{await saving}catch(e){}
+ try{const db=await IDB.open();db.close()}catch(e){}IDB.p=null;
+ await new Promise(r=>{try{const q=indexedDB.deleteDatabase('whisky-notes');q.onsuccess=q.onerror=q.onblocked=()=>r()}catch(e){r()}});
+ try{Object.keys(localStorage).filter(k=>k.startsWith(LK)).forEach(k=>localStorage.removeItem(k))}catch(e){}try{sessionStorage.clear()}catch(e){}
+ try{if(window.caches)for(const k of await caches.keys())await caches.delete(k)}catch(e){}}
+async function logout(){const p=pending();
+ if(!await ask(p?'아직 서버에 올리지 못한 변경이 있어요. 지금 로그아웃하면 그 변경은 사라지고, 이 기기의 기록과 앱 캐시가 지워져요. 로그아웃할까요?':'로그아웃하면 이 기기에 저장된 기록과 앱 캐시를 지워요. 기록은 계정에 남아 있어서 다시 로그인하면 돌아와요.','로그아웃',true))return;
+ if(p&&navigator.onLine){try{await syncNow()}catch(e){}}
+ if(FB.unsub){FB.unsub();FB.unsub=null}try{await FB.auth.signOut()}catch(e){}
+ await wipeLocal();location.replace(location.pathname)}
+function renderSync(){const bx=$('#syncBox');if(!bx)return;
+ if(FB.state==='nocfg'||(!FB.ok&&FB.state!=='nosdk')){bx.innerHTML=`<p>아직 Firebase 설정값이 없어요. <b>firebase-config.js</b> 파일에 설정값을 넣어 올리면 여기서 로그인할 수 있어요. 그 전까지 기록은 이 기기에만 저장돼요.</p>`;return}
+ if(FB.state==='nosdk'){bx.innerHTML=`<p>로그인 기능을 불러오지 못했어요. 인터넷에 연결된 상태에서 앱을 다시 열어 주세요. 기록은 이 기기에 그대로 있어요.</p>`;return}
+ if(!FB.user){bx.innerHTML=`<p>같은 계정으로 로그인한 PC와 휴대폰이 같은 기록을 봐요. 로그인하면 <b>이 기기의 기록과 계정의 기록이 합쳐져요.</b></p>
+  <form id="auForm" class="grid2" style="margin-top:12px" novalidate><label class="f"><span>이메일</span><input id="auEmail" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false"></label><label class="f"><span>비밀번호 (6자 이상)</span><input id="auPw" type="password" autocomplete="current-password"></label>
+  <div class="row full"><button class="btn pri" type="submit">로그인</button><button class="btn" type="button" data-act="ausignup">새 계정 만들기</button><button class="btn ghost" type="button" data-act="aureset">비밀번호 재설정 메일</button></div></form>`;
+  $('#auForm').onsubmit=e=>{e.preventDefault();authDo('login')};return}
+ bx.innerHTML=`<p><b></b> 계정으로 로그인됨</p><p class="hint">${FB.state==='busy'?'동기화 중…':FB.state==='err'?'<span style="color:var(--bad)"></span>':FB.state==='offline'?'오프라인이에요. 인터넷이 연결되면 자동으로 올려요.':FB.last?'마지막 동기화 '+esc(whenStr(FB.last)):'동기화 대기'}</p>
+  ${FB.stripped?'<p class="hint" style="color:var(--bad)">기록이 커서 보틀 사진은 동기화에서 빠졌어요. 사진은 찍은 기기에만 남아요.</p>':''}
+  <p class="hint">앱을 열 때, 기록을 고친 뒤 1~2초 후, 다른 앱에 갔다 돌아올 때 자동으로 맞춰요.</p>
+  <div class="row" style="margin-top:10px"><button class="btn pri" type="button" data-act="sysync">지금 동기화</button><button class="btn ghost" type="button" data-act="aulogout" style="color:var(--bad)">로그아웃</button></div>`;
+ $('p b',bx).textContent=FB.user.email||'';const er=$('span[style]',bx);if(er)er.textContent=FB.err}
 function banner(msg,cls){const b=$('#banner');b.hidden=!msg;b.textContent=msg||'';b.className='banner '+(cls||'')}
 function setReady(){ready=true;$('#addBtn').disabled=false;$('#fab').disabled=false}
 const STANDALONE=!(window.claude&&window.claude.use);
 async function goLocal(){mode='local';await loadLocal();setReady();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
- banner(STANDALONE?'':'지금 화면에서는 기록이 이 기기의 브라우저에만 저장돼요. 백업 탭에서 가끔 내보내 두세요.');render();remind()}
-function remind(){const n=Object.keys(S.tastings).length;if(n<3)return;let ts=0;try{ts=+localStorage.getItem(LK+'-lastTs')||0}catch(e){}
+ banner(STANDALONE?'':'지금 화면에서는 기록이 이 기기의 브라우저에만 저장돼요. 백업 탭에서 가끔 내보내 두세요.');render();remind();fbBoot()}
+function remind(){const n=Object.keys(S.tastings).length;if(n<3)return;try{if(localStorage.getItem(LK+'-acct'))return}catch(e){}let ts=0;try{ts=+localStorage.getItem(LK+'-lastTs')||0}catch(e){}
  if(Date.now()-ts>30*864e5)banner(ts?'마지막 백업 후 한 달이 지났어요. 백업 탭에서 내보내 두면 휴대폰을 바꿔도 안전해요.':'아직 백업한 적이 없어요. 백업 탭에서 한 번 내보내 두세요.')}
 async function init(){
  const slow=setTimeout(()=>{if(!ready)banner('저장소에 연결하는 중이에요. 잠시만 기다려 주세요…')},10000);
@@ -352,8 +470,9 @@ async function init(){
 let tT;function toast(msg,act,fn){const el=$('#toast');$('span',el).textContent=msg;const b=$('button',el);b.hidden=!act;b.textContent=act||'';b.onclick=()=>{el.hidden=true;fn&&fn()};el.hidden=false;clearTimeout(tT);tT=setTimeout(()=>{el.hidden=true},act?6500:2600)}
 function ask(msg,ok='확인',danger){return new Promise(res=>{const o=$('#cf'),y=$('#cfY'),n=$('#cfN');$('#cfM').textContent=msg;y.textContent=ok;y.className='btn '+(danger?'dan':'pri');o.hidden=false;y.focus();const done=v=>{o.hidden=true;y.onclick=n.onclick=null;res(v)};y.onclick=()=>done(true);n.onclick=()=>done(false)})}
 let guard=null;
-function openSheet(title,html,g){$('#shT').textContent=title;const b=$('#shB');b.innerHTML=html;$('#ov').hidden=false;document.body.classList.add('lock');b.scrollTop=0;guard=g||null}
-async function closeSheet(force){if(!force&&guard&&guard()&&!(await ask('작성 중인 내용이 사라져요. 닫을까요?','닫기',true)))return;$('#ov').hidden=true;document.body.classList.remove('lock');guard=null}
+function hideSheet(){$('#ov').hidden=true;document.body.classList.remove('lock');guard=null}
+function openSheet(title,html,g){if(NAV){if(backT){clearTimeout(backT);backT=null}else if($('#ov').hidden)history.pushState({w:'sheet'},'',location.hash)}$('#shT').textContent=title;const b=$('#shB');b.innerHTML=html;$('#ov').hidden=false;document.body.classList.add('lock');b.scrollTop=0;guard=g||null}
+async function closeSheet(force){if(!force&&guard&&guard()&&!(await ask('작성 중인 내용이 사라져요. 닫을까요?','닫기',true)))return;const was=!$('#ov').hidden;hideSheet();if(NAV&&was&&(history.state||{}).w==='sheet'&&!backT)backT=setTimeout(()=>{backT=null;history.back()},0)}
 $('#shX').onclick=()=>closeSheet();
 $('#ov').addEventListener('mousedown',e=>{if(e.target.id==='ov')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#cf').hidden)$('#cfN').click();else if(!$('#ov').hidden)closeSheet()}});
@@ -369,9 +488,20 @@ const exTag=o=>o&&o.sample?'<span class="ex">예시</span>':'';
 
 /* ---------- views ---------- */
 const VIEWS=['notes','bottles','taste','wish','backup'];let view='notes';
-function setView(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'notes';$$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===view));VIEWS.forEach(v=>$('#v-'+v).hidden=v!==view);render()}
-$$('.tab').forEach(t=>t.onclick=()=>{location.hash=t.dataset.v});
-window.addEventListener('hashchange',setView);
+const NAV=STANDALONE;let backT=null,pendNav=null;
+const hashView=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'notes'};
+function applyView(v){view=VIEWS.includes(v)?v:'notes';$$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===view));VIEWS.forEach(x=>$('#v-'+x).hidden=x!==view);render();window.scrollTo(0,0)}
+function setView(){applyView(hashView())}
+function goTab(v){if(!VIEWS.includes(v))v='notes';if(!NAV){location.hash=v;return}if(backT){pendNav=v;return}
+ const st=history.state||{};
+ if(v==='notes'){if(st.w==='tab'){history.back();return}history.replaceState({w:'base'},'','#notes');applyView('notes');return}
+ if(st.w==='tab')history.replaceState({w:'tab',v},'','#'+v);else history.pushState({w:'tab',v},'','#'+v);applyView(v)}
+$$('.tab').forEach(t=>t.onclick=()=>goTab(t.dataset.v));
+if(NAV){window.addEventListener('popstate',e=>{const st=e.state||{};
+  if(!$('#cf').hidden)$('#cfN').click();
+  if(!$('#ov').hidden){if(guard&&guard()){history.pushState({w:'sheet'},'',location.hash);ask('작성 중인 내용이 사라져요. 닫을까요?','닫기',true).then(ok=>{if(ok)closeSheet(true)});return}hideSheet()}
+  applyView(st.w==='tab'?st.v:'notes');if(pendNav){const p=pendNav;pendNav=null;goTab(p)}})}
+else window.addEventListener('hashchange',setView);
 
 function render(){renderHead();if(view==='notes')renderNotes();else if(view==='bottles')renderBottles();else if(view==='taste')renderTaste();else if(view==='wish')renderWish();else renderBackup()}
 
@@ -390,7 +520,7 @@ function renderNotes(){
  sel('#fRep','재구매 전체',[['yes','재구매 O'],['maybe','고민 중'],['no','재구매 X']],'rep');sel('#fSort','',[['date','최근 마신 순'],['score','점수 높은 순'],['name','이름순']],'sort');
  const q=norm(F.q);
  let ts=Object.values(S.tastings).filter(t=>{const b=B(t.bid);if(F.region&&b.region!==F.region)return false;if(F.cask&&b.cask!==F.cask)return false;if(F.type&&b.type!==F.type)return false;if(F.rep&&t.rep!==F.rep)return false;
-  if(q){const hay=norm([b.name,b.dist,b.region,b.country,b.cask,b.type,...tagsOf(t),(t.nose||{}).text,(t.palate||{}).text,(t.finish||{}).text,t.memo,t.place,t.with].join(' '));if(!hay.includes(q))return false}return true});
+  if(q){const hay=norm([b.name,b.dist,b.region,b.country,b.cask,b.type,...tagsOf(t),(t.nose||{}).text,(t.palate||{}).text,(t.finish||{}).text,t.memo,t.place,t.with,...((t.hb||{}).mix||[]),...((t.hb||{}).gar||[]),(t.hb||{}).memo].join(' '));if(!hay.includes(q))return false}return true});
  ts.sort(F.sort==='score'?(a,b)=>(b.score||0)-(a.score||0)||byDate(a,b):F.sort==='name'?(a,b)=>B(a.bid).name.localeCompare(B(b.bid).name,'ko')||byDate(a,b):byDate);
  const all=Object.keys(S.tastings).length;
  $('#nCount').textContent=!ready?'':all?(ts.length===all?`전체 ${all}잔`:`${all}잔 중 ${ts.length}잔`):'';
@@ -400,7 +530,7 @@ function renderNotes(){
  if(!ts.length){L.innerHTML='<p class="hint">조건에 맞는 기록이 없어요.</p>';return}
  L.innerHTML=ts.map(noteCard).join('');
 }
-function noteCard(t){const b=B(t.bid),tg=tagsOf(t);return `<button class="note" data-t="${esc(t.id)}">${thumb(b,56,t.score)}<div class="nm"><b>${esc(b.name)}${exTag(t)}</b><span class="meta">${esc(bMeta(b))}</span><span class="meta">${esc([fmtD(t.date),t.place,lbl(SERV,t.serving)].filter(Boolean).join(' · '))}</span>${tg.length?`<div class="chips">${[...new Set(tg)].slice(0,5).map(x=>`<span class="tg">${esc(x)}</span>`).join('')}</div>`:''}</div><div class="sc"><b>${esc(t.score)}</b><span>${grade(+t.score)}</span>${t.rep?`<i class="rp ${esc(t.rep)}">${REP[t.rep]||''}</i>`:''}</div></button>`}
+function noteCard(t){const b=B(t.bid),tg=tagsOf(t);return `<button class="note" data-t="${esc(t.id)}">${thumb(b,56,t.score)}<div class="nm"><b>${esc(b.name)}${exTag(t)}</b><span class="meta">${esc(bMeta(b))}</span><span class="meta">${esc([fmtD(t.date),t.place,servText(t)].filter(Boolean).join(' · '))}</span>${tg.length?`<div class="chips">${[...new Set(tg)].slice(0,5).map(x=>`<span class="tg">${esc(x)}</span>`).join('')}</div>`:''}</div><div class="sc"><b>${esc(t.score)}</b><span>${grade(+t.score)}</span>${t.rep?`<i class="rp ${esc(t.rep)}">${REP[t.rep]||''}</i>`:''}</div></button>`}
 
 let BF='all';try{BF=localStorage.getItem(LK+'-bf')||'all'}catch(e){}
 const BFS=[['all','전체'],['bar','홈바 재고'],['untasted','시음평 없는 재고'],['empty','다 마심']];
@@ -467,20 +597,22 @@ function renderBackup(){
  const hasEx=COLS.some(c=>Object.values(S[c]).some(o=>o.sample));
  let last='';try{last=localStorage.getItem(LK+'-last')||''}catch(e){}
  el.innerHTML=`<div class="bk">
- <div class="panel"><h3>저장 위치</h3><p>${mode==='db'?'Claude 계정에 저장돼요. 이 페이지를 여는 어느 기기에서나 같은 기록이 보이고, 나만 볼 수 있어요.':mode==='local'?(STANDALONE?'이 휴대폰(이 브라우저) 안에 저장돼요. 인터넷 없이도 쓸 수 있지만, 앱을 지우거나 브라우저 데이터를 지우면 함께 사라지니 가끔 내보내 두세요.':'이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우면 함께 사라지니 정기적으로 내보내 두세요.'):'연결 중…'}</p><p class="hint">보틀 ${n[0]}병 · 시음 기록 ${n[1]}잔 · 위시 ${n[2]}개${last?` · 마지막 내보내기 ${esc(last)}`:''}</p></div>
+ <div class="panel"><h3>저장 위치</h3><p>${mode==='db'?'Claude 계정에 저장돼요. 이 페이지를 여는 어느 기기에서나 같은 기록이 보이고, 나만 볼 수 있어요.':mode==='local'?(STANDALONE&&FB.user?'이 기기에 사본이 저장되고, 로그인한 계정으로 PC·휴대폰이 서로 맞춰져요. 인터넷이 없어도 열리고, 연결되면 자동으로 올라가요.':STANDALONE?'이 기기(이 브라우저) 안에만 저장돼요. 로그인하면 PC·휴대폰이 같은 기록을 봐요. 인터넷 없이도 쓸 수 있지만, 앱을 지우거나 브라우저 데이터를 지우면 함께 사라지니 로그인하거나 가끔 내보내 두세요.':'이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우면 함께 사라지니 정기적으로 내보내 두세요.'):'연결 중…'}</p><p class="hint">보틀 ${n[0]}병 · 시음 기록 ${n[1]}잔 · 위시 ${n[2]}개${last?` · 마지막 내보내기 ${esc(last)}`:''}</p></div>
+ ${STANDALONE?`<div class="panel"><h3>계정 · 동기화</h3><div id="syncBox"></div></div>`:''}
  <div class="panel"><h3>내보내기</h3><p>전체 백업(JSON)은 다시 가져올 수 있는 형식이고, CSV는 엑셀에서 열어 보기 좋은 시음 기록 표예요.</p><div class="row"><button class="btn pri" data-act="exjson">전체 백업 (JSON)</button><button class="btn" data-act="excsv">시음 기록 표 (CSV)</button><button class="btn" data-act="exbcsv">보틀·재고 목록 (CSV)</button></div><div id="exOut"></div></div>
  <div class="panel"><h3>가져오기</h3><p>이 앱에서 내보낸 JSON 파일을 고르세요. 같은 기록은 더 최근에 수정된 쪽으로 합쳐지고, 기존 기록은 지워지지 않아요.</p><label class="btn">JSON 파일 선택<input type="file" id="imFile" accept=".json,application/json" hidden></label></div>
  ${hasEx?`<div class="panel"><h3>예시 데이터</h3><p>둘러보기용으로 넣은 예시 보틀·기록을 한 번에 지워요. 직접 쓴 기록은 그대로예요.</p><button class="btn dan" data-act="clearex">예시 데이터 지우기</button></div>`:''}
  </div>`;
  $('#imFile').onchange=e=>importFile(e.target.files[0]);
+ renderSync();
 }
 function snapshot(){const o={app:'whisky-notes',version:1,exported:new Date().toISOString()};COLS.forEach(c=>o[c]=Object.values(S[c]));return o}
 const csvCell=v=>{const s=String(v??'');return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
 function toBottleCSV(){const H=['보틀','증류소','종류','지역','국가','숙성','캐스크','도수','캐스크 스트렝스','논칠필터링','시중가 최저','시중가 최고','실제 구매가','구매처','홈바 재고','시음 횟수','평균 점수','참고 정보'];
  const rows=Object.values(S.bottles).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko')).map(b=>{const ts=tastingsOf(b.id);return [b.name,b.dist,b.type,b.region,b.country,b.age,b.cask,b.abv,b.cs?'O':'',b.nc?'O':'',b.mprLo,b.mprHi,b.price,b.shop,lbl(STOCK,b.stock||''),ts.length||'',ts.length?(ts.reduce((a,t)=>a+(+t.score||0),0)/ts.length).toFixed(1):'',b.note]});
  return '\ufeff'+[H,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n')}
-function toCSV(){const H=['날짜','보틀','증류소','지역','국가','종류','숙성','캐스크','도수','시중가 최저','시중가 최고','실제 구매가','구매처','점수','평가','재구매','Nose 태그','Nose','Palate 태그','Palate','Finish 태그','Finish 길이','Finish','총평','장소','함께','잔','음용',...FL.map(f=>f[1])];
- const rows=Object.values(S.tastings).sort(byDate).map(t=>{const b=B(t.bid),n=t.nose||{},p=t.palate||{},f=t.finish||{};return [t.date,b.name,b.dist,b.region,b.country,b.type,b.age,b.cask,b.abv,b.mprLo,b.mprHi,b.price,b.shop,t.score,grade(+t.score),REP[t.rep]||'',(n.tags||[]).join(' '),n.text,(p.tags||[]).join(' '),p.text,(f.tags||[]).join(' '),lbl(LEN,f.len),f.text,t.memo,t.place,t.with,t.glass,lbl(SERV,t.serving),...FL.map(([k])=>(t.flavor||{})[k]??'')]});
+function toCSV(){const H=['날짜','보틀','증류소','지역','국가','종류','숙성','캐스크','도수','시중가 최저','시중가 최고','실제 구매가','구매처','점수','평가','재구매','Nose 태그','Nose','Palate 태그','Palate','Finish 태그','Finish 길이','Finish','총평','장소','함께','잔','음용','하이볼 레시피',...FL.map(f=>f[1])];
+ const rows=Object.values(S.tastings).sort(byDate).map(t=>{const b=B(t.bid),n=t.nose||{},p=t.palate||{},f=t.finish||{};return [t.date,b.name,b.dist,b.region,b.country,b.type,b.age,b.cask,b.abv,b.mprLo,b.mprHi,b.price,b.shop,t.score,grade(+t.score),REP[t.rep]||'',(n.tags||[]).join(' '),n.text,(p.tags||[]).join(' '),p.text,(f.tags||[]).join(' '),lbl(LEN,f.len),f.text,t.memo,t.place,t.with,t.glass,lbl(SERV,t.serving),t.serving==='highball'&&t.hb?[hbText(t.hb),(t.hb.gar||[]).join('·'),t.hb.base?`위스키 ${t.hb.base}ml`:'',t.hb.mixMl?`믹서 ${t.hb.mixMl}ml`:'',t.hb.memo].filter(Boolean).join(' / '):'',...FL.map(([k])=>(t.flavor||{})[k]??'')]});
  return '﻿'+[H,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n')}
 async function offer(filename,data){
  const stamp=()=>{try{localStorage.setItem(LK+'-last',fmtD(today()));localStorage.setItem(LK+'-lastTs',String(Date.now()))}catch(e){}if(mode==='local')banner('')};
@@ -493,14 +625,14 @@ async function offer(filename,data){
  const out=$('#exOut');out.innerHTML=`<p class="hint" style="margin-top:12px">이 화면에서는 파일로 바로 받을 수 없어요. 아래 내용을 복사해 ${esc(filename)} 파일로 저장하세요.</p><textarea class="out" readonly></textarea><button class="btn sm" data-act="copy">복사</button>`;$('textarea',out).value=data;stamp();
 }
 async function importFile(file){if(!file)return;if(!ready)return toast('아직 불러오는 중이에요');
- let d;try{d=JSON.parse(await file.text())}catch(e){return toast('JSON 파일을 읽지 못했어요')}
- const list=c=>(Array.isArray(d[c])?d[c]:d[c]&&typeof d[c]==='object'?Object.values(d[c]):[]).filter(o=>o&&typeof o==='object'&&typeof o.id==='string'&&/^[\w-]{1,64}$/.test(o.id));
+ let d;try{d=clean(JSON.parse(await file.text()))}catch(e){return toast('JSON 파일을 읽지 못했어요')}
+ const list=c=>Object.values(d[c]);
  const todo=[];COLS.forEach(c=>list(c).forEach(o=>{const cur=S[c][o.id];if(!cur||(o.updated||o.created||0)>(cur.updated||cur.created||0))todo.push([c,o])}));
  if(!todo.length)return toast('새로 가져올 기록이 없어요');
  const cnt=c=>todo.filter(x=>x[0]===c).length;
  if(!await ask(`보틀 ${cnt('bottles')}병, 시음 기록 ${cnt('tastings')}잔, 위시 ${cnt('wish')}개를 가져올까요?`,'가져오기'))return;
- for(const [c,o] of todo){if(c==='bottles'&&o.photo&&!okPhoto(o.photo))o.photo='';await put(c,o)}
- toast(`${todo.length}개를 가져왔어요`);
+ for(const [c,o] of todo)await put(c,o)
+ toast(`${todo.length}개를 가져왔어요`);syncSoon(500);
 }
 
 /* ---------- detail sheets ---------- */
@@ -508,9 +640,11 @@ function openTasting(id){
  const t=S.tastings[id];if(!t)return;const b=B(t.bid),hist=tastingsOf(t.bid),hasF=FL.some(([k])=>+(t.flavor||{})[k]>0);
  const stage=(k,title,extra)=>{const s=t[k]||{};if(!(s.tags||[]).length&&!s.text&&!extra)return'';return `<div class="dsec"><h3>${title}${extra?` <span class="tg">여운 ${esc(extra)}</span>`:''}</h3>${(s.tags||[]).length?`<div class="chips">${s.tags.map(x=>`<span class="tg">${esc(x)}</span>`).join('')}</div>`:''}${s.text?`<p>${esc(s.text)}</p>`:''}</div>`};
  const kv=[['날짜',fmtD(t.date)],['장소',t.place],['함께',t.with],['잔',t.glass],['마신 방법',lbl(SERV,t.serving)]].filter(x=>x[1]);
+ const hb=t.serving==='highball'&&t.hb?t.hb:null,hbHas=hb&&((hb.mix||[]).length||(hb.gar||[]).length||hb.base||hb.mixMl||hb.memo);
  openSheet('시음 기록',`<div class="dh">${thumb(b,96,t.score)}<div><h2>${esc(b.name)}${exTag(t)}</h2><span class="meta">${esc(bMeta(b))}</span><button class="lnk" data-act="bottle" data-id="${esc(b.id||'')}">보틀 정보 보기 →</button></div><div class="sc"><span class="big">${esc(t.score)}</span><span>${grade(+t.score)}</span>${t.rep?`<i class="rp ${esc(t.rep)}">${REP[t.rep]||''}</i>`:''}</div></div>
  ${t.memo?`<div class="dsec"><h3>총평</h3><p class="memo">${esc(t.memo)}</p></div>`:''}
  <div class="${hasF?'two':''}"><div>${stage('nose','Nose')}${stage('palate','Palate')}${stage('finish','Finish',lbl(LEN,(t.finish||{}).len))}</div>${hasF?`<div>${radar([{v:t.flavor,stroke:'var(--amber)',fill:'var(--amber)'}])}</div>`:''}</div>
+ ${hbHas?`<div class="dsec"><h3>하이볼 레시피</h3>${[...(hb.mix||[]),...(hb.gar||[])].length?`<div class="chips">${(hb.mix||[]).map(x=>`<span class="tg" style="background:color-mix(in srgb,var(--amber) 14%,var(--soft));color:var(--amber)">${esc(x)}</span>`).join('')}${(hb.gar||[]).map(x=>`<span class="tg">${esc(x)}</span>`).join('')}</div>`:''}${hb.base||hb.mixMl?`<p>위스키 ${esc(hb.base||'?')}ml + 믹서 ${esc(hb.mixMl||'?')}ml${hbRatio(hb)?` · <b>${esc(hbRatio(hb))}</b>`:''}</p>`:''}${hb.memo?`<p>${esc(hb.memo)}</p>`:''}</div>`:''}
  ${kv.length?`<div class="dsec"><h3>시음 상황</h3><dl class="kv">${kv.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>`:''}
  ${hist.length>1?`<div class="dsec"><h3>이 보틀의 기록 ${hist.length}잔</h3>${histRows(hist,t.id)}</div>`:''}
  <div class="foot"><button class="btn ghost sp" data-act="delT" data-id="${esc(t.id)}" style="color:var(--bad)">삭제</button><button class="btn" data-act="again" data-id="${esc(t.bid)}">이 보틀 다시 기록</button><button class="btn pri" data-act="editT" data-id="${esc(t.id)}">수정</button></div>`);
@@ -571,23 +705,32 @@ function openBottleForm(bid){
 function openTF(id,pre){
  if(!ready)return toast('아직 불러오는 중이에요');
  const t=id?clone(S.tastings[id]):null;pre=pre||{};
- tf={id:t?t.id:null,created:t?t.created:null,bid:t?t.bid:(pre.bid||null),newName:pre.name||'',wish:pre.wish||null,tags:{nose:t?[...((t.nose||{}).tags||[])]:[],palate:t?[...((t.palate||{}).tags||[])]:[],finish:t?[...((t.finish||{}).tags||[])]:[]},grp:{nose:'과일',palate:'단맛',finish:'스파이스'}};
+ tf={id:t?t.id:null,created:t?t.created:null,bid:t?t.bid:(pre.bid||null),newName:pre.name||'',wish:pre.wish||null,tags:{nose:t?[...((t.nose||{}).tags||[])]:[],palate:t?[...((t.palate||{}).tags||[])]:[],finish:t?[...((t.finish||{}).tags||[])]:[]},grp:{nose:'과일',palate:'단맛',finish:'스파이스'},hb:{mix:t&&t.hb?[...(t.hb.mix||[])]:[],gar:t&&t.hb?[...(t.hb.gar||[])]:[]}};
  if(!tf.bid&&tf.newName){const ex=Object.values(S.bottles).find(b=>norm(b.name)===norm(tf.newName));if(ex)tf.bid=ex.id}
  dirty=false;fillDatalists();
  const fv=(t&&t.flavor)||{},sc=t?+t.score:85,f=t||{};
  const stage=(k,title,ph)=>`<div class="fs"><h3>${title}<small>${ph}</small></h3><div id="tg_${k}">${tagBox(k)}</div>${k==='finish'?`<div style="margin:12px 0 4px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="hint">여운 길이</span>${seg('fl',LEN,(f.finish||{}).len||'')}</div>`:''}<label class="f stage"><textarea id="tf_${k}" placeholder="떠오르는 대로 자유롭게">${esc((f[k]||{}).text)}</textarea></label></div>`;
  openSheet(t?'시음 기록 수정':'새 시음 기록',`<form id="tfm" autocomplete="off">
  <div class="fs"><h3>보틀<small>한 번 등록하면 이름만 골라도 정보를 불러와요</small></h3><div id="tf_bottle"></div></div>
- <div class="fs"><h3>시음 상황</h3><div class="grid3"><label class="f"><span>날짜</span><input type="date" id="tf_date" value="${esc(f.date||today())}"></label><label class="f"><span>장소</span><input id="tf_place" value="${esc(f.place)}" placeholder="집, 바 이름…"></label><label class="f"><span>함께 마신 사람</span><input id="tf_with" value="${esc(f.with)}"></label><label class="f"><span>잔</span><select id="tf_glass">${opt(['글렌캐런','테이스팅 글라스','코피타','락 글라스','하이볼 잔','기타'],f.glass||'','선택')}</select></label><div class="f full"><span>마신 방법</span>${seg('sv',SERV,f.serving||'neat')}</div></div></div>
+ <div class="fs"><h3>시음 상황</h3><div class="grid3"><label class="f"><span>날짜</span><input type="date" id="tf_date" value="${esc(f.date||today())}"></label><label class="f"><span>장소</span><input id="tf_place" value="${esc(f.place)}" placeholder="집, 바 이름…"></label><label class="f"><span>함께 마신 사람</span><input id="tf_with" value="${esc(f.with)}"></label><label class="f"><span>잔</span><select id="tf_glass">${opt(['글렌캐런','테이스팅 글라스','코피타','락 글라스','하이볼 잔','기타'],f.glass||'','선택')}</select></label><div class="f full"><span>마신 방법</span>${seg('sv',SERV,f.serving||'neat')}</div>
+ <div class="full hb" id="hbBox"${(f.serving||'neat')==='highball'?'':' hidden'}><h4>하이볼 레시피</h4>
+  <div class="f"><span>믹서</span><div class="pal" id="hb_mixBox"></div></div>
+  <div class="f" style="margin-top:10px"><span>가니시 · 첨가</span><div class="pal" id="hb_garBox"></div></div>
+  <div class="hbr"><label class="f"><span>위스키 (ml)</span><input id="hb_base" inputmode="numeric" value="${esc((f.hb||{}).base||45)}"></label><label class="f"><span>믹서 (ml)</span><input id="hb_mixml" inputmode="numeric" value="${esc((f.hb||{}).mixMl||'')}"></label><div class="f"><span>비율</span><b id="hb_ratio" class="hbrt">–</b></div></div>
+  <div class="row" style="margin-top:8px"><span class="hint" style="align-self:center">비율 바로 넣기</span>${[2,3,4,5].map(n=>`<button type="button" class="chip" data-hbr="${n}">1 : ${n}</button>`).join('')}</div>
+  <label class="f" style="margin-top:10px"><span>레시피 메모</span><textarea id="hb_memo" placeholder="얼음 가득, 레몬 껍질만 비틀어 넣음, 탄산은 잔 벽을 따라…">${esc((f.hb||{}).memo)}</textarea></label>
+  <button type="button" class="lnk" data-hbload>지난 하이볼 레시피 불러오기</button></div></div></div>
  ${stage('nose','Nose','향')}${stage('palate','Palate','맛')}${stage('finish','Finish','여운')}
  <div class="fs"><h3>향미 강도<small>0 없음 ~ 5 아주 강함 · 레이더 차트와 취향 통계에 쓰여요</small></h3><div class="two"><div>${FL.map(([k,l])=>`<label class="fl"><span>${l}</span><input type="range" min="0" max="5" step="1" id="fl_${k}" value="${+fv[k]||0}"><b id="flv_${k}">${+fv[k]||0}</b></label>`).join('')}</div><div id="tf_rad"></div></div></div>
  <div class="fs"><h3>점수 · 재구매</h3><div class="scoreRow"><div class="scoreBox"><input type="number" id="tf_scoreN" min="0" max="100" inputmode="numeric" value="${sc}" aria-label="점수"><span id="sc_g">${grade(sc)}</span></div><div><input type="range" id="tf_score" min="50" max="100" step="1" value="${Math.max(50,sc)}" aria-label="점수 슬라이더"><div class="ticks"><span>50</span><span>70 무난</span><span>80 좋음</span><span>90 훌륭</span><span>100</span></div><div style="margin-top:12px">${seg('rep',[['yes','재구매 O'],['maybe','고민 중'],['no','재구매 X']],f.rep||'')}</div></div></div></div>
  <div class="fs" style="border:0"><h3>총평</h3><label class="f"><textarea id="tf_memo" placeholder="이 한 잔을 한마디로, 다음에 다시 산다면 이유는…" style="min-height:100px">${esc(f.memo)}</textarea></label></div>
  <div class="foot">${t?`<button type="button" class="btn ghost sp" data-act="delT" data-id="${esc(t.id)}" style="color:var(--bad)">삭제</button>`:''}<button type="button" class="btn" data-act="close">취소</button><button class="btn pri" type="submit">저장</button></div></form>`,()=>dirty);
- drawTFBottle();drawTFRadar();
+ drawTFBottle();drawTFRadar();drawHB();
  const fm=$('#tfm');
- fm.addEventListener('input',e=>{dirty=true;const id=e.target.id||'';if(id.startsWith('fl_')){$('#flv_'+id.slice(3)).textContent=e.target.value;drawTFRadar()}if(id==='tf_score'){$('#tf_scoreN').value=e.target.value;$('#sc_g').textContent=grade(+e.target.value)}if(id==='tf_scoreN'){const v=Math.max(0,Math.min(100,+e.target.value||0));$('#tf_score').value=Math.max(50,v);$('#sc_g').textContent=grade(v)}if(id==='bf_name'&&!tf.bid)suggest()});
- fm.addEventListener('click',e=>{const el=e.target.closest('[data-add],[data-rm],[data-grp],[data-ownbtn],[data-pick],#tf_chg');if(!el)return;
+ fm.addEventListener('change',e=>{if(e.target.name==='sv'){$('#hbBox').hidden=e.target.value!=='highball'}});
+ fm.addEventListener('input',e=>{dirty=true;const id=e.target.id||'';if(id==='hb_base'||id==='hb_mixml')hbRatioUI();if(id.startsWith('fl_')){$('#flv_'+id.slice(3)).textContent=e.target.value;drawTFRadar()}if(id==='tf_score'){$('#tf_scoreN').value=e.target.value;$('#sc_g').textContent=grade(+e.target.value)}if(id==='tf_scoreN'){const v=Math.max(0,Math.min(100,+e.target.value||0));$('#tf_score').value=Math.max(50,v);$('#sc_g').textContent=grade(v)}if(id==='bf_name'&&!tf.bid)suggest()});
+ fm.addEventListener('click',e=>{const hb=e.target.closest('[data-hbk],[data-hbown],[data-hbr],[data-hbload]');if(hb){hbClick(hb);return}
+  const el=e.target.closest('[data-add],[data-rm],[data-grp],[data-ownbtn],[data-pick],#tf_chg');if(!el)return;
   if(el.id==='tf_chg'){tf.bid=null;tf.newName='';PH='';drawTFBottle();$('#bf_name').focus();return}
   if(el.dataset.pick){tf.bid=el.dataset.pick;drawTFBottle();dirty=true;return}
   const st=el.dataset.add||el.dataset.rm||el.dataset.grp||el.dataset.ownbtn;
@@ -595,9 +738,19 @@ function openTF(id,pre){
   else if(el.dataset.ownbtn){const inp=$(`[data-own="${st}"]`);addTag(st,inp.value)}
   else{const tg=el.dataset.t,a=tf.tags[st],i=a.indexOf(tg);if(i>=0)a.splice(i,1);else a.push(tg);dirty=true}
   $('#tg_'+st).innerHTML=tagBox(st)});
- fm.addEventListener('keydown',e=>{if(e.target.dataset&&e.target.dataset.own&&e.key==='Enter'){e.preventDefault();const st=e.target.dataset.own;addTag(st,e.target.value);$('#tg_'+st).innerHTML=tagBox(st);$(`[data-own="${st}"]`).focus()}});
+ fm.addEventListener('keydown',e=>{if(e.target.dataset&&e.target.dataset.hbin&&e.key==='Enter'){e.preventDefault();const k=e.target.dataset.hbin;hbAdd(k,e.target.value);drawHB();const n=$(`[data-hbin="${k}"]`);n&&n.focus();return}
+  if(e.target.dataset&&e.target.dataset.own&&e.key==='Enter'){e.preventDefault();const st=e.target.dataset.own;addTag(st,e.target.value);$('#tg_'+st).innerHTML=tagBox(st);$(`[data-own="${st}"]`).focus()}});
  fm.onsubmit=e=>{e.preventDefault();saveTF()};
 }
+function drawHB(){const box=(k,list,ph)=>{const sel=tf.hb[k];const all=[...list,...sel.filter(x=>!list.includes(x))];return all.map(x=>`<button type="button" class="chip${sel.includes(x)?' on':''}" data-hbk="${k}" data-t="${esc(x)}">${esc(x)}</button>`).join('')+`<span class="own"><input data-hbin="${k}" placeholder="${ph}" enterkeyhint="done" aria-label="${ph}"><button type="button" class="chip" data-hbown="${k}">추가</button></span>`};
+ $('#hb_mixBox').innerHTML=box('mix',HB_MIX,'직접 입력');$('#hb_garBox').innerHTML=box('gar',HB_GAR,'직접 입력');hbRatioUI()}
+function hbRatioUI(){const r=hbRatio({base:+$('#hb_base').value.replace(/[^\d.]/g,''),mixMl:+$('#hb_mixml').value.replace(/[^\d.]/g,'')});$('#hb_ratio').textContent=r||'–'}
+function hbAdd(k,v){v=String(v||'').trim().slice(0,20);if(v&&!tf.hb[k].includes(v)){tf.hb[k].push(v);dirty=true}}
+function hbClick(el){dirty=true;if(el.dataset.hbk){const a=tf.hb[el.dataset.hbk],i=a.indexOf(el.dataset.t);if(i>=0)a.splice(i,1);else a.push(el.dataset.t);drawHB();return}
+ if(el.dataset.hbown){const k=el.dataset.hbown;hbAdd(k,$(`[data-hbin="${k}"]`).value);drawHB();return}
+ if(el.dataset.hbr){const b=+$('#hb_base').value.replace(/[^\d.]/g,'')||45;$('#hb_base').value=b;$('#hb_mixml').value=Math.round(b*+el.dataset.hbr);hbRatioUI();return}
+ if(el.hasAttribute('data-hbload')){const all=Object.values(S.tastings).filter(x=>x.hb&&x.id!==tf.id).sort(byDate);const p=all.find(x=>x.bid===tf.bid)||all[0];if(!p)return toast('저장된 하이볼 레시피가 아직 없어요');
+  tf.hb.mix=[...(p.hb.mix||[])];tf.hb.gar=[...(p.hb.gar||[])];$('#hb_base').value=p.hb.base||'';$('#hb_mixml').value=p.hb.mixMl||'';$('#hb_memo').value=p.hb.memo||'';drawHB();toast(`${fmtD(p.date)} ${B(p.bid).name} 레시피를 불러왔어요`)}}
 function addTag(st,v){v=String(v||'').trim().slice(0,20);if(v&&!tf.tags[st].includes(v)){tf.tags[st].push(v);dirty=true}}
 function tagBox(st){const sel=tf.tags[st],g=tf.grp[st];return `<div class="selTags">${sel.length?sel.map(t=>`<button type="button" class="chip on" data-rm="${st}" data-t="${esc(t)}" aria-label="${esc(t)} 빼기">${esc(t)} ×</button>`).join(''):'<span class="hint">아래에서 느껴진 향을 눌러 고르세요</span>'}</div><div class="grps scroll">${Object.keys(TAGS).map(k=>`<button type="button" class="grp${k===g?' on':''}" data-grp="${st}" data-g="${esc(k)}">${esc(k)}</button>`).join('')}</div><div class="pal">${TAGS[g].map(t=>`<button type="button" class="chip${sel.includes(t)?' on':''}" data-add="${st}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}<span class="own"><input data-own="${st}" placeholder="직접 입력" enterkeyhint="done" aria-label="태그 직접 입력"><button type="button" class="chip" data-ownbtn="${st}">추가</button></span></div>`}
 function drawTFBottle(){
@@ -615,9 +768,10 @@ async function saveTF(){
  else{const old=S.bottles[bid]||{};const nb=Object.assign(clone(old),bf);if(BKEYS.some(k=>(old[k]??'')!==(nb[k]??''))){nb.updated=now;bw=nb}}
  const fv={};FL.forEach(([k])=>fv[k]=+$('#fl_'+k).value);
  const t={id:tf.id||newId(),bid,date:v('tf_date')||today(),place:v('tf_place'),with:v('tf_with'),glass:v('tf_glass'),serving:rv('sv'),nose:{tags:tf.tags.nose,text:v('tf_nose')},palate:{tags:tf.tags.palate,text:v('tf_palate')},finish:{tags:tf.tags.finish,text:v('tf_finish'),len:rv('fl')},flavor:fv,score:Math.max(0,Math.min(100,Math.round(+v('tf_scoreN')||0))),rep:rv('rep'),memo:v('tf_memo'),created:tf.created||now,updated:now};
+ if(t.serving==='highball')t.hb={mix:tf.hb.mix,gar:tf.hb.gar,base:+v('hb_base').replace(/[^\d.]/g,'')||0,mixMl:+v('hb_mixml').replace(/[^\d.]/g,'')||0,memo:v('hb_memo')};
  const wish=tf.wish,edit=!!tf.id;closeSheet(true);
  if(bw)await put('bottles',bw);await put('tastings',t);if(wish&&S.wish[wish])await drop('wish',wish);
- toast(edit?'수정했어요':`저장했어요 · ${t.score}점`);if(edit)openTasting(t.id);else if(view!=='notes')location.hash='notes';
+ toast(edit?'수정했어요':`저장했어요 · ${t.score}점`);if(edit)openTasting(t.id);else if(view!=='notes')goTab('notes');
 }
 
 /* ---------- actions ---------- */
@@ -647,6 +801,10 @@ document.addEventListener('click',async e=>{
   if(act==='copy'){try{await navigator.clipboard.writeText($('#exOut textarea').value);toast('복사했어요')}catch(err){$('#exOut textarea').select();toast('직접 선택해서 복사해 주세요')}return}
   if(act==='clearex')return clearSamples();
   if(act==='stock'){const b=S.bottles[id];if(!b)return;const v=a.dataset.v||'';if((b.stock||'')===v)return;await put('bottles',Object.assign(clone(b),{stock:v,updated:Date.now()}));openBottle(id);toast(v==='have'?'홈바 재고로 표시했어요':v==='empty'?'다 마신 병으로 표시했어요':'보유 안 함으로 바꿨어요');return}
+  if(act==='ausignup')return authDo('signup');
+  if(act==='aureset')return authDo('reset');
+  if(act==='sysync')return syncNow();
+  if(act==='aulogout')return logout();
   if(act==='exbcsv')return offer(`whisky-bottles-${today()}.csv`,toBottleCSV());
   return}
  if(t&&!e.target.closest('#tfm')){if(S.tastings[t.dataset.t]){if(!$('#ov').hidden)closeSheet(true);openTasting(t.dataset.t)}return}
@@ -660,7 +818,9 @@ $('#q').oninput=e=>{F.q=e.target.value;renderNotes()};
 [['#fRegion','region'],['#fCask','cask'],['#fType','type'],['#fRep','rep'],['#fSort','sort']].forEach(([s,k])=>$(s).onchange=e=>{F[k]=e.target.value;renderNotes()});
 document.addEventListener('click',e=>{const s=$('#bf_sug');if(s&&!e.target.closest('.f'))s.hidden=true});
 
-drawStars();setView();init();
+drawStars();
+if(NAV){const v0=hashView();history.replaceState({w:'base'},'','#notes');if(v0!=='notes')history.pushState({w:'tab',v:v0},'','#'+v0);applyView(v0)}else setView();
+init();
 if(STANDALONE&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e))});
 }
 </script>
