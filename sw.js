@@ -1,5 +1,5 @@
 // 위스키 노트 오프라인 캐시. 앱을 고쳐 올릴 때 VERSION 숫자를 하나 올리면 새 버전으로 바뀝니다.
-const VERSION = 'whisky-notes-v6';
+const VERSION = 'whisky-notes-v7';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

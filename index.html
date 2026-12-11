@@ -271,6 +271,8 @@ details.more{margin-top:10px}details.more summary{cursor:pointer;min-height:40px
 .stage{margin-top:12px}
 .fl{display:grid;grid-template-columns:6.5em minmax(0,1fr) 1.4em;gap:10px;align-items:center;font-size:14px;min-height:36px}
 input[type=range]{width:100%;accent-color:var(--amber);min-height:32px}
+.rgw{display:block;position:relative;padding:6px 0;touch-action:pan-y}
+@media (pointer:coarse){.rgw input[type=range]{pointer-events:none}}
 .fl b{text-align:right;font-variant-numeric:tabular-nums}
 .scoreRow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
 .scoreBox{display:flex;flex-direction:column;align-items:center;min-width:110px}
@@ -753,7 +755,7 @@ function openTF(id,pre){
  <div class="fs"><h3>점수 · 재구매</h3><div class="scoreRow"><div class="scoreBox"><input type="number" id="tf_scoreN" min="0" max="100" inputmode="numeric" value="${sc}" aria-label="점수"><span id="sc_g">${grade(sc)}</span></div><div><input type="range" id="tf_score" min="50" max="100" step="1" value="${Math.max(50,sc)}" aria-label="점수 슬라이더"><div class="ticks" aria-hidden="true">${[[50,""],[70,"무난"],[80,"좋음"],[90,"훌륭"],[100,""]].map(([v,l])=>`<span style="left:${(v-50)*2}%">${v}${l?"<br>"+l:""}</span>`).join("")}</div><div style="margin-top:12px">${seg('rep',[['yes','재구매 O'],['maybe','고민 중'],['no','재구매 X']],f.rep||'')}</div></div></div></div>
  <div class="fs" style="border:0"><h3>총평</h3><label class="f"><textarea id="tf_memo" placeholder="이 한 잔을 한마디로, 다음에 다시 산다면 이유는…" style="min-height:100px">${esc(f.memo)}</textarea></label></div>
  <div class="foot">${t?`<button type="button" class="btn ghost sp" data-act="delT" data-id="${esc(t.id)}" style="color:var(--bad)">삭제</button>`:''}<button type="button" class="btn" data-act="close">취소</button><button class="btn pri" type="submit">저장</button></div></form>`,()=>dirty);
- drawTFBottle();drawTFRadar();drawHB();
+ drawTFBottle();drawTFRadar();drawHB();guardRanges($('#tfm'));
  const fm=$('#tfm');
  fm.addEventListener('change',e=>{if(e.target.name==='sv'){$('#hbBox').hidden=e.target.value!=='highball'}});
  fm.addEventListener('input',e=>{dirty=true;const id=e.target.id||'';if(id==='hb_base'||id==='hb_mixml')hbRatioUI();if(id.startsWith('fl_')){$('#flv_'+id.slice(3)).textContent=e.target.value;drawTFRadar()}if(id==='tf_score'){$('#tf_scoreN').value=e.target.value;$('#sc_g').textContent=grade(+e.target.value)}if(id==='tf_scoreN'){const v=Math.max(0,Math.min(100,+e.target.value||0));$('#tf_score').value=Math.max(50,v);$('#sc_g').textContent=grade(v)}if(id==='bf_name'&&!tf.bid)suggest()});
@@ -779,6 +781,18 @@ function hbClick(el){dirty=true;if(el.dataset.hbk){const a=tf.hb[el.dataset.hbk]
  if(el.dataset.hbr){const b=+$('#hb_base').value.replace(/[^\d.]/g,'')||45;$('#hb_base').value=b;$('#hb_mixml').value=Math.round(b*+el.dataset.hbr);hbRatioUI();return}
  if(el.hasAttribute('data-hbload')){const all=Object.values(S.tastings).filter(x=>x.hb&&x.id!==tf.id).sort(byDate);const p=all.find(x=>x.bid===tf.bid)||all[0];if(!p)return toast('저장된 하이볼 레시피가 아직 없어요');
   tf.hb.mix=[...(p.hb.mix||[])];tf.hb.gar=[...(p.hb.gar||[])];$('#hb_base').value=p.hb.base||'';$('#hb_mixml').value=p.hb.mixMl||'';$('#hb_memo').value=p.hb.memo||'';drawHB();toast(`${fmtD(p.date)} ${B(p.bid).name} 레시피를 불러왔어요`)}}
+// 휴대폰에서 바(슬라이더)는 좌우로 밀 때만 바뀌고, 위아래로 밀면 화면만 스크롤되게
+let lastScroll=0;document.addEventListener('scroll',()=>{lastScroll=Date.now()},true);
+function guardRanges(root){$$('input[type=range]',root).forEach(inp=>{if(inp.parentElement.classList.contains('rgw'))return;
+ const w=document.createElement('span');w.className='rgw';inp.before(w);w.appendChild(inp);let st=null;
+ const setX=x=>{const r=inp.getBoundingClientRect(),k=10,min=+inp.min,max=+inp.max,step=+inp.step||1;let f=(x-r.left-k)/(r.width-2*k);f=Math.max(0,Math.min(1,f));
+  const v=Math.round((min+f*(max-min))/step)*step;if(String(v)!==inp.value){inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}))}};
+ w.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;st={x:e.clientX,y:e.clientY,t:Date.now(),drag:false,id:e.pointerId}});
+ w.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;
+  if(!st.drag){if(Math.abs(dy)>8&&Math.abs(dy)>=Math.abs(dx)){st=null;return}if(Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)){st.drag=true;try{w.setPointerCapture(e.pointerId)}catch(_){}}}
+  if(st&&st.drag){e.preventDefault();setX(e.clientX)}});
+ w.addEventListener('pointerup',e=>{if(!st||e.pointerId!==st.id)return;if(!st.drag&&Date.now()-st.t<450&&Date.now()-lastScroll>350)setX(e.clientX);st=null});
+ w.addEventListener('pointercancel',()=>{st=null})})}
 function addTag(st,v){v=String(v||'').trim().slice(0,20);if(v&&!tf.tags[st].includes(v)){tf.tags[st].push(v);dirty=true}}
 function redrawTags(st){const box=$('#tg_'+st);if(!box)return;const g=$('.grps',box),sl=g?g.scrollLeft:0;box.innerHTML=tagBox(st);const g2=$('.grps',box);if(g2){g2.scrollLeft=sl;const on=$('.grp.on',g2);if(on){const L=on.offsetLeft-g2.offsetLeft,R=L+on.offsetWidth;if(L<g2.scrollLeft)g2.scrollLeft=L-8;else if(R>g2.scrollLeft+g2.clientWidth)g2.scrollLeft=R-g2.clientWidth+8}}}
 function tagBox(st){const sel=tf.tags[st],g=tf.grp[st];return `<div class="selTags">${sel.length?sel.map(t=>`<button type="button" class="chip on" data-rm="${st}" data-t="${esc(t)}" aria-label="${esc(t)} 빼기">${esc(t)} ×</button>`).join(''):'<span class="hint">아래에서 느껴진 향을 눌러 고르세요</span>'}</div><div class="grps scroll">${Object.keys(TAGS).map(k=>`<button type="button" class="grp${k===g?' on':''}" data-grp="${st}" data-g="${esc(k)}">${esc(k)}</button>`).join('')}</div><div class="pal">${TAGS[g].map(t=>`<button type="button" class="chip${sel.includes(t)?' on':''}" data-add="${st}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}<span class="own"><input data-own="${st}" placeholder="직접 입력" enterkeyhint="done" aria-label="태그 직접 입력"><button type="button" class="chip" data-ownbtn="${st}">추가</button></span></div>`}
